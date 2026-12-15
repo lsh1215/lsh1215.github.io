@@ -225,9 +225,28 @@ function Cluster({ state, compact }: { state: State; compact: boolean }) {
   );
 }
 
-export default function OrdersScene() {
+// Both figures share the expanded cluster, but each keeps its own reading position.
+const chapters = {
+  load: {
+    title: 'Pod 한 개가 받는 주문량',
+    scenes: [0, 1, 2],
+    initial: 1,
+    reset: '평상시로 돌아가기',
+    note: '주문을 고르게 나눠 받는다고 가정했습니다. 주황색은 초당 100건을 넘겨 받는 Pod를 나타냅니다.',
+  },
+  recovery: {
+    title: '서버 A가 멈춘 뒤의 주문 경로',
+    scenes: [2, 3, 4],
+    initial: 4,
+    reset: '장애 전으로 돌아가기',
+    note: '장애 감지와 퇴거, 새 Pod의 준비에 걸리는 시간은 생략했습니다.',
+  },
+} as const;
+
+export default function OrdersScene({ chapter }: { chapter: keyof typeof chapters }) {
+  const { title, scenes, initial, reset, note } = chapters[chapter];
   const titleId = useId();
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState<number>(initial);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -244,16 +263,17 @@ export default function OrdersScene() {
     )
     .join('. ');
   return (
-    <section className="orders-scene" aria-labelledby={titleId} data-paused={paused} data-scene={index}>
+    <section
+      className="orders-scene"
+      aria-labelledby={titleId}
+      data-paused={paused}
+      data-scene={index}
+      data-chapter={chapter}
+    >
       <div className="os-heading">
-        <strong id={titleId}>쇼핑몰 주문 API</strong>
+        <strong id={titleId}>{title}</strong>
         <div>
-          <button
-            type="button"
-            onClick={() => setIndex(0)}
-            title="평상시로 돌아가기"
-            aria-label="평상시로 돌아가기"
-          >
+          <button type="button" onClick={() => setIndex(scenes[0])} title={reset} aria-label={reset}>
             <svg
               viewBox="0 0 20 20"
               width="18"
@@ -278,11 +298,14 @@ export default function OrdersScene() {
           </button>
         </div>
       </div>
-      <p className="os-settings">Pod당 목표 초당 {ordersPerPod}건 · 서버당 최대 2개</p>
-      <div role="group" aria-label="주문 처리 장면" className="os-stages">
-        {ordersScenes.map(({ label }, i) => (
-          <button type="button" key={label} aria-pressed={index === i} onClick={() => setIndex(i)}>
-            {label}
+      <p className="os-settings">
+        {chapter === 'load' ? `Pod당 목표 초당 ${ordersPerPod}건` : `목표 Pod ${state.target}개`} · 서버당
+        최대 2개
+      </p>
+      <div role="group" aria-label={title} className="os-stages">
+        {scenes.map((i) => (
+          <button type="button" key={i} aria-pressed={index === i} onClick={() => setIndex(i)}>
+            {chapter === 'recovery' && i === 2 ? '장애 전' : ordersScenes[i].label}
           </button>
         ))}
       </div>
@@ -310,10 +333,7 @@ export default function OrdersScene() {
         </div>
         <p className="os-explanation">{state.explanation}</p>
       </div>
-      <p className="os-footnote">
-        Pod 수는 초당 주문량을 기준으로 계산합니다. 주문 분배는 균등하다고 가정하고 장애 감지와 준비 시간은
-        생략했습니다.
-      </p>
+      <p className="os-footnote">{note}</p>
     </section>
   );
 }
