@@ -1,7 +1,7 @@
 ---
 title: RDB
 headline: B-Tree와 B+Tree, 40번 주문은 어디에 있을까?
-description: 인덱스에서 키와 행 주소가 놓이는 자리에 따라 한 건을 찾는 경로와 여러 건을 읽는 순서가 달라집니다.
+description: B-Tree와 B+Tree에서 같은 주문을 찾아본 뒤 PostgreSQL 인덱스를 열어 옆 페이지에 어떤 주문이 있는지 확인합니다.
 figure: rdb
 order: 1
 keywords: [B+Tree, B-Tree, SQL, 인덱스, 팬아웃, 트리, 페이지]
@@ -11,9 +11,19 @@ import { Routing, TreeLab, Contrast, Fanout } from '@/visualizations/Trees.jsx';
 import Prediction from '@/components/Prediction';
 import LessonDiagram from '@/visualizations/LessonDiagram.jsx';
 
-`SELECT * FROM orders WHERE id = 40`을 실행합니다. 인덱스의 첫 페이지를 읽자마자 40이 나왔습니다. 운 좋게 한 번에 찾은 걸까요?
+책의 맨 뒤에 있는 찾아보기에서 ‘트랜잭션’을 찾았습니다. 옆에 40이라고 적혀 있습니다. 40쪽을 펴면 드디어 트랜잭션에 관한 설명이 나옵니다. 데이터베이스의 인덱스를 설명할 때 자주 드는 예입니다.
 
-40 옆에 무엇이 적혀 있는지 봐야 합니다. 주문 내역을 찾아갈 주소가 있으면 여기서 인덱스 탐색을 끝낼 수 있습니다. 반면에 ‘이 페이지부터 주문 번호가 40 이상’이라는 뜻이라면 한 장 더 읽어야 합니다. 그 페이지에서 40을 또 만납니다.
+이번에는 주문 번호가 40인 주문을 찾아보겠습니다.
+
+```sql
+SELECT * FROM orders WHERE id = 40;
+```
+
+주문 번호에 인덱스를 만들어 두었습니다. 첫 페이지를 펼치자마자 마침 40이 보입니다. 이제 옆에 적힌 주소에서 주문을 읽으면 될까요?
+
+인덱스의 종류에 따라 여기서 하는 일이 달라집니다. 어떤 트리에는 40 옆에 주문을 찾아갈 주소가 있습니다. 다른 트리에는 ‘40 이상인 번호는 이쪽에서 찾으세요’라는 안내가 있습니다. 후자라면 그쪽으로 내려가서 **40을 한 번 더 찾아야 합니다.**
+
+이 차이가 어디서 생기는지 작은 트리를 두 개 그려 보겠습니다. 나중에는 PostgreSQL에 주문 만 건을 넣고 실제 인덱스의 첫 네 페이지를 열어 봅니다.
 
 ## 기초 용어
 
@@ -112,6 +122,75 @@ B-Tree에서는 중간에 부모의 키도 방문해야 같은 결과를 얻습�
 
 </details>
 
+## PostgreSQL에서 리프 페이지 열어 보기
+
+그림에서 리프와 리프 사이를 잇는 선은 실제 인덱스의 어디에 있을까요? PostgreSQL에는 [pageinspect](https://www.postgresql.org/docs/17/pageinspect.html)라는 확장 모듈이 있습니다. 인덱스 페이지 하나를 지정하면 그 페이지가 리프인지, 앞뒤 페이지 번호는 몇 번인지 살펴볼 수 있습니다.
+
+PostgreSQL에서는 이 인덱스를 B-tree라고 부릅니다. 내부 페이지에 하위 페이지를 찾아갈 정보를 두고 리프에 테이블 행을 찾아갈 정보를 둔다는 점, 같은 층의 페이지끼리 연결한다는 점에 주목해 보세요. 앞에서 비교한 두 그림 중 어느 쪽에 더 가까울까요?
+
+### 주문 만 건으로 인덱스 만들기
+
+도커가 설치된 컴퓨터에서 아래 명령을 한 번에 실행합니다. 컨테이너 안에 빈 PostgreSQL 17 데이터베이스를 만들고 유닉스 소켓으로만 접속합니다. `trust` 인증과 관리자 권한이 필요한 확장 모듈은 이 일회용 환경에서만 사용합니다. 실습이 끝나면 컨테이너도 삭제됩니다.
+
+```sh
+docker run --rm -i --network none --user postgres \
+  --entrypoint sh postgres:17.11-alpine -s <<'SH'
+set -eu
+initdb -D /tmp/pg -A trust --no-locale >/dev/null
+pg_ctl -D /tmp/pg -l /tmp/pg.log -o "-k /tmp -c listen_addresses=''" -w start >/dev/null
+psql -h /tmp -X -qAt -v ON_ERROR_STOP=1 <<'SQL'
+CREATE EXTENSION pageinspect;
+CREATE TABLE orders AS SELECT n AS id FROM generate_series(1,10000) AS n;
+CREATE UNIQUE INDEX orders_id ON orders(id);
+SELECT root, level FROM bt_metap('orders_id');
+SELECT blkno, type, btpo_level, btpo_prev, btpo_next
+  FROM bt_multi_page_stats('orders_id', 1, 4) ORDER BY blkno;
+SELECT p, min(id), max(id) FROM generate_series(1,2) AS p
+  CROSS JOIN LATERAL bt_page_items('orders_id',p) AS item
+  JOIN orders ON orders.ctid = item.ctid
+  WHERE item.itemoffset > 1 GROUP BY p ORDER BY p;
+SELECT id FROM orders WHERE id BETWEEN 365 AND 368 ORDER BY id;
+SQL
+SH
+```
+
+알파인 이미지에서는 시스템 로케일이 없다는 경고가 먼저 나올 수 있습니다. 아래는 쿼리 결과를 앞에서부터 잘라서 살펴본 것입니다. 페이지 번호와 한 페이지에 들어가는 행 수는 버전과 빌드 설정에 따라 달라질 수 있습니다.
+
+### 2번 페이지 다음은 왜 4번일까
+
+첫 번째 쿼리의 `bt_metap`은 인덱스의 메타페이지를 읽습니다. 결과의 첫 번째 수는 루트 페이지 번호이고, 두 번째 수는 리프를 0으로 보았을 때 루트의 높이입니다.
+
+```text
+3|1
+```
+
+루트가 3번 페이지에 있습니다. 높이가 1이므로 한 번만 내려가면 리프에 닿습니다. 이어지는 네 줄은 `bt_multi_page_stats`로 1번부터 4번까지 물리적인 번호순으로 페이지를 읽은 결과입니다. 열 이름을 붙여 보겠습니다.
+
+<table aria-label="PostgreSQL 인덱스의 처음 네 페이지">
+<thead><tr><th scope="col">페이지</th><th scope="col">종류</th><th scope="col">높이</th><th scope="col">이전</th><th scope="col">다음</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>l (리프)</td><td>0</td><td>0</td><td>2</td></tr>
+<tr><td>2</td><td>l (리프)</td><td>0</td><td>1</td><td><strong>4</strong></td></tr>
+<tr><td>3</td><td>r (루트)</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>4</td><td>l (리프)</td><td>0</td><td><strong>2</strong></td><td>5</td></tr>
+</tbody>
+</table>
+
+1번 페이지의 다음 번호는 2입니다. 2번의 다음 번호는 4이고, 4번에서 거꾸로 가면 다시 2번입니다. 그 사이에 있는 3번은 한 층 위에 있는 루트였습니다. 앞의 그림에서 옆으로 그린 화살표 하나가 바로 이 ‘다음’ 열에 들어 있는 번호입니다. 이전이나 다음 자리에 0이 들어 있으면 그 방향에 이웃이 없습니다.
+
+### 경계에 걸친 주문 네 건
+
+그러면 실제로 어느 주문까지 한 리프에 들어갔을까요? `bt_page_items`로 읽은 인덱스 항목의 `ctid`를 테이블의 행 주소와 짝지어 각 페이지의 가장 작은 주문 번호와 가장 큰 주문 번호를 구했습니다. 여기서 읽은 두 리프의 첫 항목은 페이지의 상한을 나타내는 하이 키(high key)여서 제외했습니다. 맨 오른쪽 리프에는 이 항목이 없으므로 모든 페이지에서 첫 항목을 빼면 안 됩니다.
+
+```text
+1|1|366
+2|367|732
+```
+
+40번은 첫 리프에 있습니다. 365번부터 368번까지 범위를 넓히면 365, 366까지 읽은 다음 옆 페이지로 넘어가 367, 368을 읽게 됩니다. 이 네 번호가 마지막 쿼리의 결과입니다.
+
+이 실습으로 확인한 것은 인덱스에 기록된 연결 관계입니다. SQL 실행 결과만 보고 디스크에서 두 페이지를 읽었다고 단정할 수는 없습니다. 실행 계획에 따라 인덱스를 사용하지 않을 수도 있고, 페이지가 이미 메모리에 올라와 있을 수도 있습니다.
+
 ## 높이와 비용
 
 페이지를 읽는 횟수는 트리의 높이와 관계가 있습니다. 한 내부 페이지가 가리키는 자식 수를 **팬아웃**이라고 합니다. 행 주소를 내부 페이지마다 두지 않으면 같은 공간에 더 많은 경계와 자식 포인터를 담을 여지가 생깁니다.
@@ -142,14 +221,16 @@ B-Tree가 꽉 차면 각 층의 노드 수는 최대 1, m, m² 순으로 늘어�
 ### SQL 조건을 구간으로 읽기
 
 - **접두사**가 정렬 규칙과 맞는 경우 `LIKE 'ab%'`는 시작 구간을 정할 수 있습니다. `LIKE '%ab'`는 앞부분이 열려 있어 이 방식으로 좁히기 어렵습니다.
-- **복합 키** (a, b)는 a부터 정렬합니다. b만 지정하면 후보가 여러 구간에 걸칩니다. PostgreSQL은 선두 값의 종류가 적을 때 skip scan을 선택할 수 있습니다.
+- **복합 키** (a, b)는 a부터 정렬합니다. b만 지정하면 후보가 여러 구간에 걸칩니다. PostgreSQL 18부터는 선두 값의 종류가 적을 때 skip scan을 선택할 수 있습니다.
 - **클러스터드 인덱스**에서 무작위 UUID를 쓰면 삽입 위치가 여러 리프로 흩어질 수 있습니다. InnoDB 보조 인덱스는 기본 키를 포함하므로 기본 키 폭도 비용에 영향을 줍니다.
 - **커버링 인덱스**가 필요한 값을 모두 제공하면 원본 행을 다시 찾는 비용을 줄일 수 있습니다. 실제 추가 접근 여부는 가시성 확인 방식에도 달려 있습니다.
 
-### 더 읽기
+### 40번을 찾은 뒤에도 남는 일
 
 처음의 쿼리로 돌아가면, 인덱스에서 40을 찾은 뒤에도 `SELECT *`에 필요한 값이 어디 있는지 확인해야 합니다. 예를 들어 InnoDB의 기본 키 인덱스는 리프에 행을 담고, 보조 인덱스는 리프에 기본 키를 담습니다. 보조 인덱스에 없는 열까지 필요하다면 찾아낸 기본 키로 트리를 한 번 더 탐색할 수 있습니다.
 
 > 앞의 그림은 중복 없는 정수 키를 사용하고, 리프가 가리키는 데이터를 행 주소 하나로 단순화했습니다.
+
+### 더 읽기
 
 [OpenDSA의 트리 비교](https://opendsa-server.cs.vt.edu/ODSA/Books/eu/cs330/spring-2025/EU-CS330/html/BTree.html) · [UC Berkeley의 분할 예제](https://cs186berkeley.net/notes/note4/) · [InnoDB 인덱스 구조](https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html) · [PostgreSQL B-Tree](https://www.postgresql.org/docs/current/btree.html) · [복합 인덱스](https://www.postgresql.org/docs/current/indexes-multicolumn.html)

@@ -135,6 +135,12 @@
   color: inherit;
   overflow-wrap: normal;
 }
+.document .reading pre[data-language],
+.document .reading pre[data-language] code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
 .snippet-head {
   background: #1d2631;
   border: 1px solid #303b48;
@@ -241,11 +247,5 @@
   .document .reading pre {
     font-size: 13px;
     padding: 14px;
-  }
-  .document .reading pre[data-language='sh'],
-  .document .reading pre[data-language='sh'] code {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    word-break: normal;
   }
 }
