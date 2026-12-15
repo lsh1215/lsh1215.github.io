@@ -1,0 +1,101 @@
+---
+import 'pretendard/dist/web/variable/pretendardvariable.css';
+import '../styles/site.css';
+import {library,url} from '../library';
+import Icon from '../components/Icon.astro';
+interface Props {title:string;description?:string}
+const {title,description} = Astro.props;
+const {topics,lessons} = await library();
+const home = Astro.url.pathname === '/';
+---
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {description && <meta name="description" content={description} />}
+  <link rel="icon" href="/mark.svg" />
+  <title>{title} · LayerNote</title>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap-site bar">
+    <a class="brand" href="/"><img src="/mark.svg" width="31" height="31" alt="" />LayerNote</a>
+    <nav id="menu" aria-label="주 메뉴">
+      <a href="/" aria-current={home?'page':undefined}>학습 홈</a>
+      <a href="/#topics" class:list={[{selected:!home}]}>전체 주제</a>
+      <button data-open="saved"><Icon name="bookmark" size={17}/>북마크</button>
+    </nav>
+    <button data-open="search" class="finder" aria-label="검색"><Icon name="search" size={19}/><span>노트 검색</span><kbd>/</kbd></button>
+    <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="메뉴"><Icon name="menu"/></button>
+  </div>
+</header>
+<main class="wrap-site"><slot/></main>
+<footer class="wrap-site foot"><span>LayerNote</span><a href="https://github.com/lsh1215">GitHub</a></footer>
+<dialog id="picker" aria-labelledby="picker-title">
+  <div class="lineup"><h2 id="picker-title">노트 검색</h2><button aria-label="닫기"><Icon name="close"/></button></div>
+  <input type="search" aria-label="검색어" placeholder="주제, 노트 또는 키워드 검색" />
+  <div class="matches">
+    {topics.flatMap(t=>[t,...lessons(t.id)]).map(n=>
+      <a href={url(n.id)} data-note={n.id} data-keywords={n.data.keywords?.join(' ')}>
+        <strong>{n.data.title}</strong><small>{n.data.description}</small>
+      </a>)}
+    <p hidden></p>
+  </div>
+</dialog>
+<script>
+  const menu = document.querySelector('#menu')!;
+  const toggle = document.querySelector('#toggle')!;
+  function setMenu(open:boolean) {
+    menu.classList.toggle('open',open);
+    toggle.setAttribute('aria-expanded',String(open));
+  }
+  toggle.addEventListener('click',()=>setMenu(!menu.classList.contains('open')));
+  document.addEventListener('click',e=>{if(!toggle.contains(e.target as Node)) setMenu(false)});
+  const picker = document.querySelector<HTMLDialogElement>('#picker')!;
+  const input = picker.querySelector('input')!;
+  const empty = picker.querySelector('p')!;
+  const saved = new Set<string>();
+  try { for(const id of JSON.parse(localStorage.getItem('notes')||'[]')) saved.add(id) } catch {}
+  document.querySelectorAll<HTMLButtonElement>('[data-save]').forEach(btn=>{
+    const id=btn.dataset.save!;
+    function sync(){ btn.setAttribute('aria-pressed',String(saved.has(id))) }
+    sync();
+    btn.onclick=()=>{
+      if (saved.has(id)) saved.delete(id); else saved.add(id);
+      sync();
+      try { localStorage.setItem('notes',JSON.stringify([...saved])) } catch {}
+    };
+  });
+  function filter(){
+    const query=input.value.trim().toLowerCase();
+    let count=0;
+    picker.querySelectorAll<HTMLAnchorElement>('a').forEach(a=>{
+      a.hidden=input.hidden?!saved.has(a.dataset.note!):!(a.textContent+' '+(a.dataset.keywords||'')).toLowerCase().includes(query);
+      if(!a.hidden) count++;
+    });
+    empty.hidden=!!count;
+    empty.textContent=input.hidden?'노트의 북마크 버튼으로 이 브라우저에 저장해 보세요.':'일치하는 노트가 없습니다.';
+  }
+  function openPicker(bookmarks:boolean){
+    picker.querySelector('h2')!.textContent=bookmarks?'북마크':'노트 검색';
+    input.hidden=bookmarks;
+    input.value='';
+    filter();
+    picker.showModal();
+    if(!bookmarks) input.focus();
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach(btn=>btn.onclick=()=>openPicker(btn.dataset.open==='saved'));
+  input.oninput=filter;
+  input.onkeydown=e=>{if(e.key==='Enter') picker.querySelector<HTMLAnchorElement>('a:not([hidden])')?.click()};
+  picker.querySelector('button')!.onclick=()=>picker.close();
+  picker.onclick=e=>{if(e.target===picker) picker.close()};
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape') setMenu(false);
+    if(e.key==='/' && !picker.open && !(e.target as HTMLElement).closest('input,textarea,select,[contenteditable]')){
+      e.preventDefault(); openPicker(false);
+    }
+  });
+</script>
+</body>
+</html>

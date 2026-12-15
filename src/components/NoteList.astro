@@ -1,0 +1,22 @@
+---
+import {url,type Note} from '../library';
+import Icon from './Icon.astro';
+import Preview from './Preview.astro';
+interface Props { notes: Note[]; compact?:boolean }
+const { notes, compact } = Astro.props;
+---
+<ul class:list={['cards',{compact}]}>
+  {notes.map(({id,data},i)=>(
+    <li>
+      <a href={url(id)}>
+        <Preview slug={id.split('/')[1]} />
+        <div class="caption">
+          {compact && <small>NOTE {String(i+1).padStart(2,'0')}</small>}
+          <strong>{data.title}<Icon name="arrow"/></strong>
+          <p>{data.description}</p>
+        </div>
+      </a>
+      <button data-save={id} aria-label={data.title+' 북마크'}><Icon name="bookmark"/></button>
+    </li>
+  ))}
+</ul>

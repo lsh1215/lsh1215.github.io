@@ -1,0 +1,87 @@
+---
+import { render } from 'astro:content';
+import type { InferGetStaticPropsType } from 'astro';
+import Layout from '../layouts/Layout.astro';
+import NoteList from '../components/NoteList.astro';
+import VisualLesson from '../components/VisualLesson.astro';
+import Icon from '../components/Icon.astro';
+import {library,url} from '../library';
+
+export async function getStaticPaths() {
+  const {notes,topics,lessons}=await library();
+  return notes.map(note=>{
+    const [slug,page]=note.id.split('/');
+    const index=topics.find(t=>t.id===slug+'/index');
+    if (!index) throw new Error('Missing topic index for '+note.id);
+    return {params:{path:page==='index'?slug:note.id},props:{note,index,items:lessons(note.id)}};
+  });
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const {note,index,items}=Astro.props;
+const {figure}=note.data;
+const isTopic=note.id===index.id;
+const pos=items.findIndex(n=>n.id===note.id);
+const { Content, headings } = await render(note);
+---
+<Layout title={note.data.title} description={note.data.description}>
+  <nav class:list={["crumb", {"with-figure":figure}]} aria-label="경로">
+    <a href="/">학습 홈</a><Icon name="next" size={14}/>
+    {isTopic?<a href="/#topics">전체 주제</a>:<a href={url(index.id)}>{index.data.title}</a>}
+    <Icon name="next" size={14}/><span>{note.data.title}</span>
+    {figure && <div class="modes">
+      <a href="#notes"><Icon name="list" size={17}/>심화 노트</a>
+      <a href="#figure"><Icon name="layers" size={17}/>그림 보기</a>
+      <button data-save={note.id} aria-label="노트 북마크"><Icon name="bookmark" size={20}/></button>
+    </div>}
+  </nav>
+  {!figure && <div class="chapter">
+    <div class="lineup">
+      <h1>{note.data.title}</h1>
+      {!isTopic && <button data-save={note.id} aria-label="노트 북마크"><Icon name="bookmark" size={23}/></button>}
+    </div>
+    <p>{note.data.description}</p>
+  </div>}
+  {isTopic ? <>
+    <Content />
+    {items.length ? <NoteList notes={items} compact/> :
+      <div class="nothing"><Icon name="layers" size={36}/><p>아직 등록된 학습 노트가 없습니다.</p><a href="/#topics">다른 주제 보기</a></div>}
+  </> : <>
+    <VisualLesson name={figure} title={note.data.title}>
+      {headings.length>0 && <nav class="outline" aria-label="본문 목차">{headings.filter(h=>h.depth===2).map(h=><a href={'#'+h.slug}>{h.text}</a>)}</nav>}
+      <article class="reading" data-slug={note.id.split("/")[1]}><Content /></article>
+    </VisualLesson>
+    <nav class="siblings" aria-label="노트 이동">
+      {[items[pos-1], index, items[pos+1]].map((n,i)=>n?
+      <a href={url(n.id)}><small>{['이전 노트','목차','다음 노트'][i]}</small>{n.data.title}</a>:<span/>)}
+    </nav>
+  </>}
+</Layout>
+
+<script>
+  const links=[...document.querySelectorAll<HTMLAnchorElement>('.outline a')];
+  function markSection(){
+    if (!links[0]?.getClientRects().length) return;
+    const current=links.filter(a=>(document.getElementById(decodeURIComponent(a.hash.slice(1)))?.getBoundingClientRect().top??Infinity)<180).pop()??links[0];
+    for(const link of links){
+      if(link===current)link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  markSection();
+  window.addEventListener('hashchange',markSection);
+  window.addEventListener('scroll',markSection,{passive:true});
+</script>
+
+<style is:global>
+  .with-figure {margin:16px 0 14px}
+  .modes {margin-left:auto;display:flex;align-items:center;gap:14px}
+  .modes a {display:flex;align-items:center;gap:6px;font-weight:600;color:var(--soft)}
+  .modes a:hover {color:var(--mint)}
+  .modes a[href="#figure"], body:has(#notes:target, #notes :target) .modes a[href="#notes"] {display:none}
+  body:has(#notes:target, #notes :target) .modes a[href="#figure"] {display:flex}
+  @media(max-width:600px){
+    .with-figure{margin:10px 0 12px}
+    .modes{gap:4px}
+    .with-figure > a:first-child,.with-figure > svg:first-of-type{display:none}
+  }
+</style>

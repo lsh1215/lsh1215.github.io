@@ -1,0 +1,34 @@
+<svg class="layers" viewBox="0 0 520 254" fill="none" aria-hidden="true">
+  <defs>
+    <pattern id="plane" width="56" height="28" patternUnits="userSpaceOnUse"><path d="M0 0L56 28M0 28L56 0" stroke="#89dbda" stroke-opacity=".13" stroke-width=".8"/></pattern>
+    <linearGradient id="glass" x2="0.9" y2="1"><stop stop-color="#184554"/><stop offset=".55" stop-color="#1f766f"/><stop offset="1" stop-color="#71f2c3"/></linearGradient>
+    <linearGradient id="side"><stop stop-color="#144148"/><stop offset=".5" stop-color="#23a797"/><stop offset=".501" stop-color="#156a66"/><stop offset="1" stop-color="#112930"/></linearGradient>
+    <g id="slice" stroke-linejoin="round">
+      <path d="M-100 0v11L0 61l100-50V0" fill="url(#side)"/>
+      <path d="M-100 0 0-50 100 0 0 50Z" fill="url(#glass)" fill-opacity=".87"/>
+      <path d="M-80 0 0-40 80 0 0 40Z" stroke-opacity=".5"/>
+      <path d="M0 50v11M-91 9l14 7m4 2 5 2.5" stroke-width="2"/>
+    </g>
+    <g id="bit" stroke="#7cf8d4" stroke-linejoin="round"><path d="M-10 0v12L0 17l10-5V0" fill="url(#side)"/><path d="M-10 0 0-5 10 0 0 5Z" fill="#66e4bc"/></g>
+    <radialGradient id="fade"><stop offset=".45" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="edge"><ellipse cx="260" cy="130" rx="260" ry="127" fill="url(#fade)"/></mask>
+  </defs>
+  <path d="M0 0H520V254H0Z" fill="url(#plane)" mask="url(#edge)"/>
+  <g stroke="#47cdb5" stroke-width="1.2">
+    <path d="M68 144l64-32 42 21 48-24M326 141l54-27 40 20 51-25M142 56l84 42M305 83l64-32M334 174l62 31M203 169l-77 39" stroke-dasharray="4 4"/>
+    <path d="M46 115l66-33 70 35M320 161l49-24 58 29M366 86l48-24 32 16" stroke-opacity=".7"/>
+    {[46,112,369,427,446,126,396,471].map((x,i)=><circle cx={x} cy={[115,82,51,166,78,208,205,109][i]} r="3" fill="#8bffdf"/>)}
+    <g transform="translate(267 159)">
+      <use href="#slice" opacity=".55"/>
+      <use href="#slice" y="-41" opacity=".85"/>
+      <path d="M-100 0v-82M100 0v-82M0 50v-82" stroke-dasharray="3 4"/>
+      <use href="#slice" y="-82" stroke="#87ffdd"/>
+      <g transform="translate(0 -82)" stroke="#b2ffe3" stroke-opacity=".6">
+        <path d="M-60-10l80 40m-60-50 80 40m-60-50 80 40M60-10l-80 40m60-50-80 40m60-50-80 40"/>
+        <path d="M0-20l40 20L0 20-40 0Z" fill="#a4ffe0"/>
+      </g>
+    </g>
+    <use href="#bit" x="68" y="135"/><use href="#bit" x="142" y="46"/>
+    <use href="#bit" x="420" y="124"/><use href="#bit" x="161" y="181"/>
+  </g>
+</svg>

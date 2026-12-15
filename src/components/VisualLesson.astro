@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+import LessonDiagram from '../visualizations/LessonDiagram.jsx';
+interface Props { name?: string; title: string }
+const { name, title } = Astro.props;
+---
+{name ? <div class="lesson" data-slug={name}>
+  <section id="figure" aria-label={title+' 시각화'}>
+    <LessonDiagram name={name} client:load />
+    <a class="more" href="#notes">심화 노트와 실습으로 이어가기 <Icon name="arrow" size={18}/></a>
+  </section>
+  <section id="notes" aria-label={title+' 심화 노트'}>
+    <h1>{title} 심화 노트</h1>
+    <slot/>
+    <a class="more" href="#figure">그림으로 돌아가기 <Icon name="arrow" size={18}/></a>
+  </section>
+</div> : <slot/>}
+<style>
+  .more {display:flex; align-items:center; width:fit-content; gap:8px; margin:32px auto 0; font-weight:600; color:var(--tone)}
+  #notes, .lesson:has(#notes:target, #notes :target) #figure {display:none}
+  #notes:target, #notes:has(:target) {display:block}
+  #notes h1 {margin-bottom:24px}
+  section {scroll-margin-top:62px}
+</style>
