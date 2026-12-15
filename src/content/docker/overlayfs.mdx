@@ -6,37 +6,132 @@ keywords: [이미지, 컨테이너, overlay2, overlay, 오버레이, 오버레�
 ---
 import { Layers } from '@/visualizations/containers/Filesystem.jsx';
 import Prediction from '@/components/Prediction';
-
-## 레이어 구조
+import { Lifetimes } from '@/visualizations/containers/LabFigures.jsx';
 
 배포한 이미지의 `/app/color`에는 `blue`가 적혀 있습니다. 이 이미지로 웹 서버 A와 B를 시작한 뒤 A에서만 값을 `green`으로 바꿉니다. 두 서버는 이미지 파일을 공유하는데, B의 화면도 초록색이 될까요?
 
+## 레이어 구조
+
 **OverlayFS**는 여러 디렉터리를 합쳐 한 파일 트리처럼 보여 줍니다. 이미지 쪽 읽기 전용 디렉터리는 아래층인 `lowerdir`, 컨테이너마다 따로 갖는 쓰기 디렉터리는 위층인 `upperdir`입니다. 프로세스가 실제로 여는 경로는 둘을 합친 `merged`에서 보입니다.
 
-<Layers client:load />
+그림에서 A와 B를 위에서 아래로 읽어 보세요. 위층에 아무것도 없을 때 두 경로는 맨 아래 같은 파일에 닿습니다. A에 쓰기를 시작하면 처음으로 두 경로가 갈라집니다.
+
+<Layers client:visible />
+
+## 이미지 한 장으로 두 컨테이너 만들기
+
+Docker의 Linux 컨테이너 환경과 Bash 또는 Zsh를 사용합니다. 한 터미널에서 차례대로 실행하세요. 아래에서는 Dockerfile을 표준 입력으로 전달합니다. 별도 폴더를 만들거나 노트북의 파일을 이미지 안으로 복사할 필요가 없습니다.
+
+```sh
+image="ln-color:lab-$$"
+docker build -t "$image" - <<'DOCKERFILE'
+FROM nginx:alpine
+RUN mkdir -p /app && echo blue > /app/color
+ENTRYPOINT ["sleep", "3600"]
+CMD []
+DOCKERFILE
+a=$(docker run -d --network none "$image")
+b=$(docker run -d --network none "$image")
+docker exec "$a" cat /app/color
+docker exec "$b" cat /app/color
+```
+
+빌드 메시지 뒤에 `blue`가 두 번 나옵니다. `RUN`으로 파일을 만든 시점은 이미지 빌드 중입니다. 덕분에 A와 B의 쓰기 레이어가 비어 있어도 양쪽에서 같은 파일을 읽을 수 있습니다. 두 컨테이너는 `sleep 3600`을 실행하며 한 시간 동안 대기합니다.
+
+지금부터는 **이미지와 달라진 경로**를 `docker diff`로, **프로세스가 읽는 내용**을 `cat`으로 확인합니다. 둘은 서로 다른 질문에 답합니다.
 
 ## 첫 쓰기
 
-처음에는 두 위층이 모두 비어 있습니다. 파일을 읽기만 할 때는 아래층의 blue를 사용합니다. A가 기존 파일을 쓰기 위해 열면 **copy-up**이 일어납니다. 그림의 ‘복사 직후’에서 멈춰 보세요. 파일은 위층에도 생겼지만 A와 B의 색은 여전히 같습니다.
+```sh
+docker exec "$a" sh -c 'echo green > /app/color'
+docker diff "$a" | grep /app
+docker exec "$a" cat /app/color
+docker exec "$b" cat /app/color
+```
+
+```text
+C /app
+C /app/color
+green
+blue
+```
+
+`C`는 변경된 경로를 뜻합니다. 부모 디렉터리도 함께 표시될 수 있습니다. 주목할 줄은 `C /app/color`입니다. A는 green을, B는 여전히 blue를 읽습니다. 원래 이미지에 있던 파일을 직접 바꿨다면 설명할 수 없는 결과입니다.
+
+그림에서 ‘원본 읽기’로 돌아가 볼까요? 파일을 읽기만 할 때는 아래층의 blue를 사용합니다. A가 기존 파일을 쓰기 위해 열면 **copy-up**이 일어납니다. 그림의 ‘복사 직후’에서 멈춰 보세요. 파일은 위층에도 생겼지만 A와 B의 색은 여전히 같습니다.
 
 A가 복사본을 수정한 뒤에야 서로 다른 값이 보입니다. 같은 경로에 일반 파일이 양쪽 모두 있으면 위층이 우선하기 때문입니다. A의 다음 쓰기는 이미 만들어진 복사본을 사용합니다.
 
 이 차이는 큰 파일에서 눈에 띕니다. 일반적인 파일 단위 복사에서는 긴 사전 파일의 한 줄만 고쳐도 첫 쓰기 때 사전 전체를 복사할 수 있습니다. 복사가 끝난 뒤의 수정 비용과 첫 수정 비용을 따로 생각해야 합니다.
 
+> `docker diff`로 확인한 것은 변경 결과입니다. 복사 순간이나 디스크에서 옮긴 바이트 수를 측정한 것은 아닙니다. 그림은 OverlayFS에서 일반 파일을 쓰기 위해 여는 과정을 나눠 보여 줍니다.
+
 ## 삭제 표시
 
 A에서 위층의 복사본만 없애면 아래층의 blue가 다시 보일 겁니다. 하지만 사용자는 파일을 삭제했습니다. 다음에 같은 경로를 열었을 때 파일이 없어야 합니다.
+
+```sh
+docker exec "$a" rm /app/color
+docker diff "$a" | grep /app
+docker exec "$a" cat /app/color
+docker exec "$b" cat /app/color
+```
+
+```text
+C /app
+D /app/color
+cat: can't open '/app/color': No such file or directory
+blue
+```
+
+`D`는 삭제입니다. A에서 읽기가 실패하고 B에서는 blue가 그대로 나옵니다. 이미지 원본은 있는데 A에서만 찾지 못합니다.
 
 이를 위해 위층에 **whiteout**이라는 삭제 표시를 둡니다. 아래층에 있는 같은 이름을 가리고, 표시 자체도 합쳐진 경로에서는 숨깁니다. A에서만 삭제했으므로 B는 계속 blue를 읽습니다.
 
 <Prediction client:visible question="삭제 직후 A를 중지했다가 같은 컨테이너를 다시 시작하면 blue가 보일까요?" options={['보인다','아직 가려져 있다']} correct={1} reason="같은 컨테이너를 다시 시작하면 쓰기 레이어도 유지됩니다. 그림의 재생성은 기존 컨테이너를 제거한 뒤 새로 만드는 경우입니다." />
 
+### 재시작과 재생성은 어떻게 다를까
+
+먼저 A를 재시작하고 파일이 있는지 검사합니다. 그다음 A를 제거하고 **같은 이미지**로 새 컨테이너를 만듭니다. 셸 변수 이름은 여전히 `a`지만 그 안에 담긴 컨테이너 ID는 달라집니다.
+
+```sh
+docker restart -t 1 "$a"
+docker exec "$a" test -f /app/color || echo '파일 없음'
+docker rm -f "$a"
+a=$(docker run -d --network none "$image")
+docker exec "$a" cat /app/color
+```
+
+컨테이너 ID가 출력되는 줄을 제외하면 `파일 없음`, `blue` 순서입니다. 재시작한 A에는 삭제 표시가 남습니다. 새 A는 쓰기 레이어를 새로 받아 원본이 다시 보입니다.
+
 ## 볼륨과 수명
 
 이미지 교체 뒤에도 남겨야 하는 업로드 파일은 어디에 둘까요? 이름 있는 Docker 볼륨을 `/app/uploads`에 마운트하면 그 경로에 쓰는 데이터는 볼륨에 저장됩니다. 기존 컨테이너를 제거해도 볼륨을 삭제하지 않았다면 새 컨테이너에 같은 볼륨을 붙여 다시 읽을 수 있습니다.
+
+짧게 실행하고 사라지는 컨테이너 두 개로 확인해 봅시다. 첫 컨테이너는 `/data/color`에 한 줄만 쓰고 제거됩니다. 두 번째 컨테이너는 그 파일을 만든 적이 없습니다. 둘이 공유하는 것은 `vol`에 기록해 둔 볼륨입니다.
+
+```sh
+vol=$(docker volume create)
+docker run --rm --network none -v "$vol:/data" --entrypoint sh "$image" -c 'echo green > /data/color'
+docker run --rm --network none -v "$vol:/data" --entrypoint cat "$image" /data/color
+```
+
+`green`이 출력됩니다. `--rm`으로 첫 컨테이너를 지워도 이름을 지정해 연결한 볼륨은 남습니다. 아래 그림은 앞의 삭제 실험과 이 볼륨 실험을 한 화면에서 비교합니다. 두 번째 컨테이너에도 같은 볼륨을 붙인 경우입니다.
+
+<Lifetimes client:visible />
+
+### 실습 정리
+
+마지막으로 만든 두 컨테이너와 이번에 생성한 볼륨, 실습용 이미지 태그를 지웁니다. 볼륨 실습을 건너뛰었다면 두 번째 줄은 생략하세요.
+
+```sh
+docker rm -f "$a" "$b"
+docker volume rm "$vol"
+docker image rm "$image"
+```
 
 그림은 OverlayFS의 일반 파일 규칙만 다룹니다. Docker Engine 29.0부터 새로 설치한 환경은 기본적으로 containerd 이미지 저장소를 사용합니다. 예전 `overlay2` 예제에 나오는 호스트 디렉터리가 현재 장비에도 그대로 있다고 가정하기는 어렵습니다.
 
 ### 더 읽기
 
-44BITS의 [이미지를 직접 조립하는 과정](https://www.44bits.io/posts/how-docker-image-work/)에서 레이어와 마운트를 확인해 보세요. [Linux 커널의 OverlayFS 설명](https://www.kernel.org/doc/html/latest/filesystems/overlayfs.html), Docker의 [스토리지 드라이버](https://docs.docker.com/engine/storage/drivers/overlayfs-driver/), [containerd 이미지 저장소](https://docs.docker.com/engine/storage/containerd/), [볼륨](https://docs.docker.com/engine/storage/volumes/)을 함께 참고했습니다.
+Docker의 [변경 목록 읽기](https://docs.docker.com/reference/cli/docker/container/diff/)에서 A, C, D의 의미를 확인할 수 있습니다. 44BITS의 [이미지를 직접 조립하는 과정](https://www.44bits.io/posts/how-docker-image-work/)에서 레이어와 마운트를 확인해 보세요. [Linux 커널의 OverlayFS 설명](https://www.kernel.org/doc/html/latest/filesystems/overlayfs.html), Docker의 [스토리지 드라이버](https://docs.docker.com/engine/storage/drivers/overlayfs-driver/), [containerd 이미지 저장소](https://docs.docker.com/engine/storage/containerd/), [볼륨](https://docs.docker.com/engine/storage/volumes/)을 함께 참고했습니다.

@@ -27,6 +27,6 @@ GitHub Pages는 `main` 브랜치의 루트를 공개한다. 배포 전 `npm run 
 
 ## 자료구조 그림 연결
 
-노트의 YAML에 `figure: rdb`처럼 그림 이름을 지정한다. `src/visualizations/scenes/`의 주제 모듈은 개념별 예시와 조작 상태에 따른 도형, 설명, 다음 질문을 함께 만든다. 새 모듈을 추가하면 같은 폴더의 `index.js`에 등록한다.
+목록에 표시할 `title`과 별개로 본문에 긴 제목을 쓰려면 YAML에 `headline`을 추가한다. `figure: rdb`는 글의 강조색을 정한다.
 
-`LessonDiagram.jsx`가 사이트 본문에 SVG와 조작부를 렌더링한다. 심화 노트는 `#notes` 또는 기존 본문 제목 링크로 바로 열 수 있다.
+`import LessonDiagram from '@/visualizations/LessonDiagram.jsx';`를 선언하고 해당 문단 아래에 `<LessonDiagram client:visible name="rdb" tab={1} />`처럼 넣는다. `tab`은 `src/visualizations/scenes/` 모듈의 0부터 시작하는 장면 번호다. 첫 그림은 `#figure`, 본문 시작은 `#notes`로 연결된다. 추가 조작은 `<details>`에 둘 수 있다.

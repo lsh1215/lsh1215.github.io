@@ -1,0 +1,47 @@
+.lab-figure {
+  --warning: #ffb273;
+  margin: 28px 0;
+  padding: 18px 0;
+  border-block: 1px solid var(--line);
+}
+.lab-figure .sheet {
+  max-width: 452px;
+  margin: 12px auto;
+}
+.lab-figure .choices {
+  justify-content: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.lab-figure .choices span {
+  flex-basis: auto;
+  margin-right: 6px;
+}
+.lab-figure button {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #343f4e;
+  font-weight: 550;
+}
+.lab-figure button[aria-pressed='true'] {
+  color: var(--tone);
+  background: var(--tint);
+  border-color: var(--rule);
+}
+.lab-figure figcaption {
+  font-size: 15px;
+  color: #c2cfdf;
+  line-height: 1.75;
+  text-align: center;
+  text-wrap: balance;
+}
+.second-hop .route circle {
+  animation-delay: 1.1s;
+  animation-fill-mode: backwards;
+}
+@media (max-width: 520px) {
+  .lab-figure .choices span {
+    flex-basis: 100%;
+    text-align: center;
+  }
+}

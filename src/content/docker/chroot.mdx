@@ -6,26 +6,113 @@ keywords: [리눅스, 루트, 컨테이너, 프로세스, ELF, 동적 로더, sc
 ---
 import { Root } from '@/visualizations/containers/Filesystem.jsx';
 import Prediction from '@/components/Prediction';
-
-## 루트 바꾸기
+import { Loader } from '@/visualizations/containers/LabFigures.jsx';
 
 웹 서버가 시작할 때 `/etc/banner`에서 인사말을 읽습니다. 한 컴퓨터에 서버를 두 개 띄우고, 한쪽에는 **HOST**, 다른 쪽에는 **BOX**를 표시하려고 합니다. 프로그램 안에 적힌 경로는 둘 다 같습니다.
 
-호스트에 파일을 두 개 준비해 봅시다. `/etc/banner`에는 HOST가, `/srv/box/etc/banner`에는 BOX가 들어 있습니다. 두 번째 서버에게만 `/srv/box`를 루트로 지정하면 어떻게 될까요?
+이번에는 직접 작은 루트 디렉터리를 만들고 그 안에서 파일을 읽어 봅니다. 중간에 실행 파일을 찾을 수 없다는 오류가 한 번 납니다. 오류가 난 시점을 기억해 두면, 왜 이미지에 실행 파일 하나만 복사했을 때 컨테이너가 시작되지 않는지 이해하기 쉽습니다.
 
-<Root client:load />
+## 루트 바꾸기
+
+그림의 호스트에는 파일이 두 개 있습니다. `/etc/banner`에는 HOST가, `/srv/box/etc/banner`에는 BOX가 들어 있습니다. 두 번째 서버에게만 `/srv/box`를 루트로 지정하면 어떻게 될까요?
+
+<Root client:visible />
 
 리눅스는 절대 경로를 해석할 때 그 프로세스의 루트 디렉터리에서 출발합니다. **chroot**는 이 기준점을 바꿉니다. 서버가 첫 번째 슬래시를 만나는 순간 이미 두 경로의 출발점이 갈립니다. 나머지 이름인 `etc`와 `banner`는 각 출발점 아래에서 찾습니다.
 
 파일을 복사한 적은 없습니다. 호스트에서 두 번째 파일의 내용을 고치면 새 루트 안에서 다시 열어도 바뀐 문장을 읽습니다. 이 관계는 두 경로가 같은 파일을 가리키는 동안 유지됩니다.
 
+## 실습 준비
+
+Docker가 Linux 컨테이너를 실행할 수 있는 환경과 Bash 또는 Zsh가 필요합니다. **아래 명령은 모두 같은 터미널에서** 실행하세요. Docker Desktop에서도 됩니다. 처음에는 `nginx:alpine` 이미지를 내려받을 수 있습니다.
+
+실제 컴퓨터의 루트는 건드리지 않습니다. 빈 실험실로 쓸 컨테이너를 하나 띄우고 그 안에 더 작은 루트를 만듭니다. 그림의 호스트 역할을 바깥 컨테이너가 맡습니다. 명령을 한 묶음씩 복사하면 됩니다.
+
+```sh
+box=$(docker run -d --network none --entrypoint sh nginx:alpine -c 'sleep 3600')
+docker exec "$box" sh -c '
+  mkdir -p /srv/box/bin /srv/box/lib /srv/box/etc
+  echo HOST > /etc/banner
+  echo BOX > /srv/box/etc/banner
+  cp /bin/busybox /srv/box/bin/
+  cat /etc/banner /srv/box/etc/banner
+'
+```
+
+```text
+HOST
+BOX
+```
+
+`docker run -d`가 돌려준 컨테이너 ID를 `box`에 담았습니다. `sleep 3600`이 한 시간 동안 컨테이너를 살려 둡니다. `docker exec`는 그 안에서 새 명령을 실행합니다. 작은따옴표 안의 경로는 전부 컨테이너 안의 경로입니다.
+
+Alpine의 BusyBox는 프로그램 하나로 여러 명령을 제공합니다. `/bin/busybox cat 파일명`으로 파일을 읽을 수 있으니 새 루트에는 일단 이 프로그램만 복사했습니다.
+
 ## 실행 파일과 로더
 
-그림에서 루트를 `/srv/box`로 두고 **/bin/web 실행**을 선택해 보세요. 파일을 찾았는데도 `ENOENT`가 뜹니다. 어떤 파일이 더 필요할까요?
+먼저 바깥에서 복사한 파일을 확인합니다. 그다음 `chroot` 뒤에 새 루트와 그 안에서 실행할 명령을 순서대로 적습니다. `cat`이 HOST와 BOX 중 무엇을 읽을지 예상해 보세요.
 
-예시의 web은 동적으로 링크한 ELF 실행 파일입니다. 커널은 실행 파일에 기록된 인터프리터 경로를 읽고, 그 위치에 있는 **동적 로더**를 엽니다. 이 경로도 새 루트 기준입니다. 호스트에 로더가 설치되어 있어도 새 루트의 해당 위치가 비어 있으면 실행이 여기서 멈춥니다.
+```sh
+docker exec "$box" ls /srv/box/bin/busybox
+docker exec "$box" chroot /srv/box /bin/busybox cat /etc/banner
+```
+
+```text
+/srv/box/bin/busybox
+chroot: can't execute '/bin/busybox': No such file or directory
+```
+
+첫 줄에는 실행 파일이 있는데 둘째 줄에서는 찾을 수 없다고 합니다. 아직 `cat`은 인사말을 읽기 시작하지도 못했습니다. 여기서 빠진 파일을 찾으려면 **프로그램을 시작할 때 누가 어떤 경로를 여는지** 살펴봐야 합니다.
+
+앞의 그림에서 `/bin/web`은 동적으로 링크한 ELF 실행 파일입니다. 커널은 실행 파일에 기록된 인터프리터 경로를 읽고, 그 위치에 있는 **동적 로더**를 엽니다. 이 경로도 새 루트 기준입니다. 호스트에 로더가 설치되어 있어도 새 루트의 해당 위치가 비어 있으면 실행이 여기서 멈춥니다.
 
 로더가 열리면 그다음은 프로그램이 요구하는 공유 라이브러리를 찾는 일입니다. 이때 라이브러리가 빠진 경우에는 로더가 누락된 이름을 알려줄 수 있습니다. 실패한 시점에 따라 확인할 파일이 달라집니다.
+
+<Loader client:visible />
+
+### 로더만 더해서 다시 실행하기
+
+첫 그림은 x86-64의 예이고 이 실습은 Alpine의 musl을 사용합니다. 파일 이름에 CPU 종류도 들어가므로 와일드카드로 현재 컨테이너의 로더를 고릅니다. `cp -L`은 심볼릭 링크인 경우 링크가 가리키는 파일의 내용을 복사합니다.
+
+```sh
+docker exec "$box" sh -c '
+  ls /lib/ld-musl-*.so.1
+  cp -L /lib/ld-musl-*.so.1 /srv/box/lib/
+'
+docker exec "$box" chroot /srv/box /bin/busybox cat /etc/banner
+docker exec "$box" cat /etc/banner
+```
+
+```text
+/lib/ld-musl-aarch64.so.1
+BOX
+HOST
+```
+
+첫 줄은 ARM64 예시입니다. x86-64에서는 `ld-musl-x86_64.so.1`이 보일 수 있습니다. 중요한 것은 그 아래 두 줄입니다. 새 루트를 받은 프로세스는 BOX를 읽습니다. 이어서 별도로 시작한 `cat`은 여전히 HOST를 읽습니다. `chroot`가 컨테이너 전체의 루트를 바꾸었다면 이 결과가 나올 수 없습니다.
+
+## 같은 파일인지 확인하기
+
+`chroot`가 파일을 복사해서 보여 주는 것이라면, 복사 이후 바깥에서 고친 문장은 안에서 보이지 않을 겁니다. 바깥쪽에서 한 줄을 바꾸고 다시 읽어 봅시다.
+
+```sh
+docker exec "$box" sh -c 'echo AGAIN > /srv/box/etc/banner'
+docker exec "$box" chroot /srv/box /bin/busybox cat /etc/banner
+docker exec "$box" cat /etc/banner
+```
+
+```text
+AGAIN
+HOST
+```
+
+안에서 읽은 문장도 AGAIN으로 바뀌었습니다. 바깥에서 여는 `/srv/box/etc/banner`와 안에서 여는 `/etc/banner`는 같은 파일입니다. 바깥의 `/etc/banner`는 전혀 다른 파일이라 HOST가 남았습니다.
+
+실습이 끝났으면 이번에 만든 바깥 컨테이너를 제거합니다. 안에서 만든 파일도 함께 사라집니다.
+
+```sh
+docker rm -f "$box"
+```
 
 <Prediction client:visible question="정적 링크한 web만 빈 이미지에 넣었습니다. web이 실행되면 인사말도 읽을 수 있을까요?" options={['항상 읽는다','파일을 따로 넣어야 한다']} correct={1} reason="정적 링크로 실행에 필요한 코드를 포함해도 프로그램이 여는 /etc/banner는 별도 데이터입니다." />
 
@@ -35,7 +122,7 @@ import Prediction from '@/components/Prediction';
 
 여기서 바꾼 것은 경로 탐색의 기준입니다. `chroot(2)` 호출 자체는 현재 작업 디렉터리나 이미 열린 파일 디스크립터를 바꾸지 않으며, 그 자체로 안전한 격리 환경을 제공하지 않습니다. PID 번호를 나누는 일은 PID 네임스페이스가, 통신 환경을 나누는 일은 네트워크 네임스페이스가 맡습니다.
 
-실제 컨테이너 런타임이 루트를 설정하는 절차는 더 복잡합니다. 다음 글에서는 그 루트로 쓸 파일들을 여러 이미지 레이어에서 어떻게 모으는지 봅니다.
+실제 컨테이너 런타임이 루트를 설정하는 절차는 더 복잡합니다. [다음 글](/docker/overlayfs/)에서는 그 루트로 쓸 파일들을 여러 이미지 레이어에서 어떻게 모으는지 봅니다.
 
 ### 더 읽기
 

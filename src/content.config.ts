@@ -10,6 +10,7 @@ const notes = defineCollection({
   }),
   schema: z.object({
     title: z.string().trim().min(1),
+    headline: z.string().trim().min(1).optional(),
     description: z.string().optional(),
     figure: z
       .string()

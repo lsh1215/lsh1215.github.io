@@ -1,4 +1,4 @@
-import { createElement, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createElement, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { scenes, changeOption } from './scenes/index.js';
 import { palette } from './scenes/drawing.js';
 import './lesson.css';
@@ -25,8 +25,8 @@ function Arrow({ back = false }) {
   );
 }
 
-function Diagram({ model, width, tab }) {
-  const id = useId().replaceAll(':', '');
+function Diagram({ model, width, tab, name }) {
+  const id = name + tab + useId().replaceAll(':', '');
   const svg = useRef(null);
   const previous = useRef(new Map());
   const colors = Object.values(palette);
@@ -85,11 +85,22 @@ function Diagram({ model, width, tab }) {
   );
 }
 
-export default function LessonDiagram({ name }) {
+export default function LessonDiagram({ name, tab, values: initial }) {
   const { lesson, scene } = scenes[name];
-  const [state, update] = useState({ tab: 0, step: 0, values: lesson.defaults });
+  const [state, update] = useState({
+    tab,
+    step: 0,
+    values: initial ?? lesson.defaults,
+  });
   const [width, resize] = useState(600);
   const holder = useRef(null);
+  const [visible, setVisible] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const { step, values } = state;
+  const model = scene({ ...state, width });
+  const { groups, steps, legend, note } = model;
+  const last = step === steps.length - 1;
+
   useLayoutEffect(() => {
     const watch = new ResizeObserver(([item]) => {
       if (item.contentRect.width) resize(Math.min(680, Math.max(320, Math.floor(item.contentRect.width))));
@@ -97,103 +108,115 @@ export default function LessonDiagram({ name }) {
     watch.observe(holder.current);
     return () => watch.disconnect();
   }, []);
-  const { step, values, tab } = state;
-  const model = scene({ ...state, width });
-  const { groups, steps, caption, legend, note } = model;
-  const [title, body, question] = steps[step];
-  const last = step === steps.length - 1;
-  const seek = (step) => update({ ...state, step });
+  useEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    const stop = () => setPlaying(false);
+    if (media.matches) update((s) => ({ ...s, step: steps.length - 1 }));
+    else setPlaying(true);
+    media.addEventListener('change', stop);
+    const view = new IntersectionObserver(([entry]) => setVisible(entry.intersectionRatio >= 0.55), {
+      threshold: 0.55,
+    });
+    view.observe(holder.current);
+    return () => {
+      view.disconnect();
+      media.removeEventListener('change', stop);
+    };
+  }, []);
+  useEffect(() => {
+    if (!playing || !visible || last) return;
+    const timer = setTimeout(
+      () => {
+        update((s) => ({ ...s, step: s.step + 1 }));
+        if (step === steps.length - 2) setPlaying(false);
+      },
+      Math.min(6200, 1700 + steps[step][1].length * 48),
+    );
+    return () => clearTimeout(timer);
+  }, [state, playing, visible, last, steps.length]);
+
+  function seek(step) {
+    setPlaying(false);
+    update({ ...state, step });
+  }
+  function toggle() {
+    if (last) update({ ...state, step: 0 });
+    setPlaying(!playing || last);
+  }
   return (
-    <div className="lesson-content">
-      <h1>{lesson.title}</h1>
-      <p className="scene-intro">{lesson.intro}</p>
-      <div className="scene-topics" role="group" aria-label="학습 개념">
-        {lesson.tabs.map((label, i) => (
-          <button key={label} aria-pressed={tab === i} onClick={() => update({ ...state, tab: i, step: 0 })}>
-            <span>0{i + 1}</span>
-            {label}
-          </button>
-        ))}
+    <figure className="illustration" id={tab === 0 ? 'figure' : undefined} aria-label={lesson.tabs[tab]}>
+      <div className="scene-image" ref={holder} style={{ minHeight: model.height }}>
+        <Diagram model={model} width={width} tab={tab} name={name} />
       </div>
-      <div className="scene-panel">
-        <div className="scene-canvas">
-          {groups.length > 0 && (
-            <div className="scene-options">
-              {groups.map(([index, label, options]) => (
-                <div className="scene-group" key={index} role="group" aria-label={label}>
-                  <span>{label}</span>
-                  {options.map((item, j) => (
-                    <button
-                      key={item}
-                      aria-pressed={values[index] === j}
-                      onClick={() => update(changeOption(lesson, state, index, j))}
-                    >
-                      {item}
-                    </button>
-                  ))}
-                </div>
-              ))}
-            </div>
-          )}
-          <figure>
-            <div className="scene-caption">{caption}</div>
-            <div className="scene-image" ref={holder}>
-              <Diagram model={model} width={width} tab={tab} />
-            </div>
-            <figcaption>{legend}</figcaption>
-          </figure>
+      <figcaption>
+        <div className="filmstrip">
+          <button onClick={toggle} className="play">
+            {last ? '다시 보기' : playing ? '일시 정지' : '재생'}
+          </button>
+          <button disabled={!step} aria-label="이전 장면" onClick={() => seek(step - 1)}>
+            <Arrow back />
+          </button>
+          <input
+            type="range"
+            min={0}
+            max={steps.length - 1}
+            value={step}
+            aria-label={lesson.tabs[tab] + ' 장면'}
+            aria-valuetext={steps[step][0]}
+            onChange={(e) => seek(+e.target.value)}
+          />
+          <button disabled={last} aria-label="다음 장면" onClick={() => seek(step + 1)}>
+            <Arrow />
+          </button>
+          <span>
+            {step + 1} / {steps.length}
+          </span>
         </div>
-        <div className="scene-guide">
-          <div className="scene-steps" role="group" aria-label="단계 이동">
-            <span>
-              {step + 1} / {steps.length}
-            </span>
-            {steps.map(([label], i) => (
-              <button
-                key={i}
-                className={i < step ? 'done' : ''}
-                aria-current={step === i ? 'step' : undefined}
-                aria-label={i + 1 + '단계 ' + label}
-                onClick={() => seek(i)}
-              />
+        <div className="scene-comment" aria-live={playing ? 'off' : 'polite'}>
+          {steps.map(([title, body], i) => (
+            <p key={i} style={{ visibility: i === step ? 'visible' : 'hidden' }}>
+              <b>{title}</b> <Text value={body} />
+            </p>
+          ))}
+        </div>
+        {groups.length > 0 && (
+          <div className="scene-options">
+            {groups.map(([index, label, options]) => (
+              <div key={index} role="group" aria-label={label}>
+                <span>{label}</span>
+                {options.map((option, j) => (
+                  <button
+                    key={option}
+                    aria-pressed={values[index] === j}
+                    onClick={() => {
+                      const next = changeOption(lesson, state, index, j);
+                      update(next);
+                      setPlaying(
+                        next.step === 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches,
+                      );
+                    }}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
-          <div className="scene-text" aria-live="polite" aria-atomic="true">
-            <h2>{title}</h2>
-            <p>
-              <Text value={body} />
-            </p>
-          </div>
-          <div className="scene-prompt">
-            <strong>{last ? '다시 생각하기' : '다음 상태 예측'}</strong>
-            <p>{question}</p>
-          </div>
-          <div className="scene-actions">
-            <button className="scene-reset" onClick={() => update({ tab, step: 0, values: lesson.defaults })}>
-              초기화
-            </button>
-            <button className="scene-prev" disabled={!step} onClick={() => seek(step - 1)}>
-              <Arrow back />
-              이전
-            </button>
-            <button className="scene-next" onClick={() => seek(last ? 0 : step + 1)}>
-              {last ? '처음부터' : '다음 단계'}
-              <Arrow back={last} />
-            </button>
-          </div>
-        </div>
-      </div>
-      <aside className="scene-note">
-        <strong>그림의 가정</strong> <Text value={note} />
-      </aside>
-      <div className="scene-sources">
-        {lesson.refs.map(([label, href]) => (
-          <a key={href} href={href} target="_blank" rel="noopener noreferrer">
-            {label}
-            <Arrow />
-          </a>
-        ))}
-      </div>
-    </div>
+        )}
+        <details
+          onToggle={(e) => {
+            if (e.currentTarget.open) setPlaying(false);
+          }}
+        >
+          <summary>그림 읽는 법과 가정</summary>
+          <p>
+            {legend} {note}
+          </p>
+          <p>
+            <strong>생각해 보기</strong> {steps[step][2]}
+          </p>
+        </details>
+      </figcaption>
+    </figure>
   );
 }

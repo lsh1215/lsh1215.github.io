@@ -199,7 +199,7 @@ export function scene({ tab, step: s, values: opt, width: W }) {
     14,
   );
   return show(
-    showIndex ? 410 : 364,
+    410,
     '저장된 온도  /  room_temperature_celsius',
     'A와 B는 방 라벨입니다. ' +
       (chunk ? '두 값을 감싼 테두리는 청크, ' : '') +
