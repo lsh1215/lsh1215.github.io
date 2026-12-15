@@ -6,132 +6,61 @@ keywords: [네트워크, 포트 포워딩, NAT, DNAT, SNAT, 마스커레이드, 
 ---
 import { Ports } from '@/visualizations/containers/Network.jsx';
 import { PortEvidence, BindingLab, ReturnTrip, HostScope } from '@/visualizations/reading/port-publishing/PortFigures';
-import Prediction from '@/components/Prediction';
+
 import { PortPair } from '@/visualizations/containers/LabFigures.jsx';
 
 개발 서버를 도커로 실행할 때 자주 쓰는 옵션 중 하나가 `-p 8080:80`입니다. 이제 브라우저에서 `http://localhost:8080/`을 열면 웹 페이지가 나옵니다. 잠시 뒤에 같은 명령으로 서버를 한 대 더 실행하면 어떻게 될까요?
 
 도커가 이미 포트를 사용 중이라며 두 번째 컨테이너를 시작하지 못합니다. 이때 8080과 80 중 어느 쪽을 바꿔야 할까요? 또 서버를 실행하는 데는 성공했는데 브라우저에서 접속할 수 없다면 어디부터 확인해야 할까요?
 
-[앞 글](/docker/bridge/)에서는 호스트에 포트를 열지 않고도 web에서 db로 접속할 수 있었습니다. 이번에는 컨테이너 안에서 한 번, 노트북에서 한 번 같은 웹 서버에 요청을 보내 보겠습니다. 셸 변수에 컨테이너 ID를 저장하므로 한 터미널에서 차례로 실행하세요.
+[앞 글](/docker/bridge/)에서는 호스트에 포트를 열지 않고도 web에서 db로 접속했습니다. 이번에는 노트북의 브라우저에서 두 웹 서버를 구분해 보겠습니다.
 
 ## <span id="공개하지-않은-서버-확인하기" />Nginx는 응답하는데 docker port는 비어 있다
 
-로컬에서 리눅스 컨테이너를 실행할 수 있는 Docker Engine 28 이상과 Bash 또는 Zsh, `curl`을 준비합니다. Docker Desktop에서도 따라 할 수 있습니다. 호스트에 포트를 열 때는 루프백 주소에만 바인딩하고, 포트 번호는 사용 중인 다른 프로그램과 겹치지 않도록 도커가 고르게 하겠습니다.
-
-```sh
-plain=$(docker run -d nginx:1.30.6-alpine)
-docker port "$plain"
-docker exec "$plain" wget -qO- http://127.0.0.1:80/ | head -n 1
-```
-
-```text
-<!DOCTYPE html>
-```
-
-출력은 한 줄뿐입니다. 첫 명령의 결과는 `plain` 변수에 담았고 마지막 명령은 웹 페이지의 첫 줄만 출력했습니다. 가운데 있는 `docker port`가 아무것도 출력하지 않은 셈입니다. 웹 서버가 막 시작해 마지막 명령이 실패하면 잠시 뒤 한 번 더 실행합니다.
-
-그런데 `docker ps`에서 이 컨테이너를 찾아보면 PORTS 열에 `80/tcp`라고 적혀 있습니다. 어디서 나온 값일까요? 이미지에 어떤 포트가 기록돼 있는지 확인해 봅시다.
-
-```sh
-docker image inspect --format '{{json .Config.ExposedPorts}}' nginx:1.30.6-alpine
-```
-
-```text
-{"80/tcp":{}}
-```
-
-이미지를 만들 때 도커파일에 `EXPOSE 80`을 적어 두면 이렇게 이미지에 정보가 남습니다. 이 값은 아직 컨테이너를 하나도 실행하지 않은 상태에서도 확인할 수 있습니다. 따라서 서버가 실제로 요청을 받고 있는지를 판단하려면 아까처럼 접속을 해 봐야 합니다. 호스트의 어느 포트로 접속하면 되는지는 `docker port`로 따로 확인합니다.
+Nginx 이미지에는 `EXPOSE 80`이 적혀 있습니다. 이 정보는 Nginx가 사용할 포트를 알려 줍니다. 컨테이너 안에서 80번으로 접속하면 페이지가 열리더라도 호스트에 연결할 포트를 정해 주지 않았다면 `docker port`의 결과는 비어 있습니다.
 
 <PortEvidence />
 
 ## <span id="호스트-포트-찾기" />호스트에서 두 서버를 구별하는 방법
 
-이번에는 `-p 127.0.0.1::80`을 지정합니다. 콜론이 두 개 붙어 있는 자리가 원래 호스트의 포트 번호가 들어갈 자리입니다. 이 부분을 비워 두면 도커가 사용 가능한 포트를 찾아 줍니다.
+포트를 지정할 때 마지막 숫자가 **컨테이너 포트**, 그 앞이 **호스트 포트**입니다. 호스트의 8080번은 첫 번째 서버로, 8081번은 두 번째 서버로 연결하겠습니다. 두 서버 모두 내 컴퓨터에서만 접속하도록 호스트 주소에 `127.0.0.1`을 지정합니다.
 
 ```sh
-site=$(docker run -d -p 127.0.0.1::80 nginx:1.30.6-alpine)
-addr=$(docker port "$site" 80/tcp)
-echo "$addr"
-curl --noproxy '*' -sSI "http://$addr/" | head -n 1
+docker run -d --name ln-site -p 127.0.0.1:8080:80 nginx:1.30.6-alpine
+docker run -d --name ln-other -p 127.0.0.1:8081:80 nginx:1.30.6-alpine
 ```
-
-```text
-127.0.0.1:52915
-HTTP/1.1 200 OK
-```
-
-여기서는 52915번이 배정됐습니다. 실행할 때마다 달라지므로 예시의 번호를 입력하는 대신 `addr`에 담긴 값을 사용합니다. 브라우저에서 직접 확인하려면 주소창에 `http://`를 쓴 뒤 첫 줄에 출력된 주소를 붙이면 됩니다.
-
-앞에서 `wget`을 실행할 때도 `127.0.0.1`로 접속했습니다. 그때는 컨테이너 안에서 실행했으므로 컨테이너 자신의 80번에 접속했습니다. 이번에는 노트북에서 `curl`을 실행했으므로 노트북 자신의 52915번에 접속했습니다.
 
 ### 두 서버가 서로 다른 문장으로 응답하게 만들기
 
-똑같은 Nginx 기본 화면으로는 어느 서버에 접속했는지 구분하기 어렵습니다. 서버를 한 대 더 띄우고 첫 페이지를 각각 `first`와 `second`로 바꾸겠습니다.
+두 서버 모두 기본 화면이 같으니 첫 페이지에 각자 다른 문장을 적습니다.
 
 ```sh
-other=$(docker run -d -p 127.0.0.1::80 nginx:1.30.6-alpine)
-second=$(docker port "$other" 80/tcp)
-docker exec "$site" sh -c 'echo first > /usr/share/nginx/html/index.html'
-docker exec "$other" sh -c 'echo second > /usr/share/nginx/html/index.html'
-echo "$addr" "$second"
-curl --noproxy '*' -sS "http://$addr/"
-curl --noproxy '*' -sS "http://$second/"
+docker exec ln-site sh -c 'echo first > /usr/share/nginx/html/index.html'
+docker exec ln-other sh -c 'echo second > /usr/share/nginx/html/index.html'
 ```
 
-```text
-127.0.0.1:52915 127.0.0.1:52919
-first
-second
+주소에서 포트 번호만 바꿔 요청해 보겠습니다.
+
+```sh
+curl http://127.0.0.1:8080/
+curl http://127.0.0.1:8081/
 ```
 
-다시 실행했더니 이번에는 50406번과 50409번이 배정됐다고 해 봅시다. 그림에서 요청할 포트를 바꿔 보세요. 응답이 `second`로 바뀔 때 Nginx의 포트도 바뀔까요?
+8080번에서는 `first`, 8081번에서는 `second`가 돌아옵니다. 그림에서 요청을 받는 쪽의 포트 번호도 바뀌는지 살펴보세요.
 
 <PortPair client:visible />
 
-두 서버가 정말로 80번을 같이 쓰고 있는지, 이번에는 각 컨테이너 안에서 같은 주소로 접속해 봅니다.
+두 Nginx는 각자의 네트워크 네임스페이스에서 80번을 사용합니다. 반면 호스트에서는 IP 주소가 `127.0.0.1`로 같고 전송 프로토콜도 TCP로 같습니다. 그래서 호스트 쪽의 포트가 하나씩 필요합니다.
+
+두 서버는 여기까지 사용합니다. 아래 명령으로 컨테이너를 지우면 두 포트도 함께 해제됩니다.
 
 ```sh
-docker exec "$site" wget -qO- http://127.0.0.1:80/
-docker exec "$other" wget -qO- http://127.0.0.1:80/
-docker port "$site" 80/tcp
-docker port "$other" 80/tcp
+docker rm -f ln-site ln-other
 ```
 
-```text
-first
-second
-127.0.0.1:52915
-127.0.0.1:52919
-```
+## <span id="nginx가-실제로-기다리는-주소-확인하기" />포트를 공개했는데 접속할 수 없다면
 
-두 Nginx는 각자의 네트워크 네임스페이스에서 80번을 사용합니다. 반면 노트북에서 두 서버를 구분할 때는 IP 주소도 `127.0.0.1`로 같고 전송 프로토콜도 TCP로 같습니다. 포트 번호가 달라야 어느 쪽으로 요청을 전달할지 정할 수 있습니다. 처음 예에서 두 번째 서버에 `-p 8081:80`을 쓰면 되는 이유입니다.
-
-## 포트를 공개했는데 접속할 수 없다면
-
-이번에는 개발용 웹 프레임워크를 컨테이너 안에서 실행할 때 흔히 만나는 상황을 재현해 봅시다. 외부에서 접속하지 못하도록 기본 수신 주소가 `127.0.0.1`로 설정된 서버가 있습니다. 도커로 실행할 때 `-p`로 포트를 공개하면 노트북에서 접속할 수 있을까요?
-
-앞에서 사용한 Nginx의 설정을 조금 바꾸겠습니다. `listen 127.0.0.1:80`을 눈여겨보세요. 이 설정으로 Nginx는 컨테이너의 루프백 주소로 들어오는 요청만 받습니다.
-
-```sh
-localonly=$(docker run -d -p 127.0.0.1::80 --entrypoint sh nginx:1.30.6-alpine -c '
-  echo "events {} http { server { listen 127.0.0.1:80; location / { return 200 inside; } } }" > /tmp/local.conf
-  exec nginx -c /tmp/local.conf -g "daemon off;"
-')
-bound=$(docker port "$localonly" 80/tcp)
-echo "$bound"
-docker exec "$localonly" wget -qO- http://127.0.0.1:80/
-echo
-curl --noproxy '*' --max-time 3 -sS "http://$bound/"
-```
-
-```text
-127.0.0.1:52926
-inside
-curl: (52) Empty reply from server
-```
-
-첫 줄을 보면 포트는 잘 연결돼 있습니다. 두 번째 줄을 보니 Nginx도 응답합니다. 그런데 호스트에서 실행한 `curl`은 응답을 받지 못했습니다. 위 메시지는 Docker Desktop에서 확인한 결과이고, 환경에 따라 연결이 끊어졌다는 오류가 나오기도 합니다.
+이번에는 포트 연결은 그대로 두고 Nginx의 수신 주소만 바꾼다고 가정해 봅시다. 컨테이너 안에서 `127.0.0.1:80`으로 온 요청만 받도록 하면, 호스트의 8080번으로 보낸 요청은 어떻게 될까요?
 
 그림에서 왼쪽의 `curl`과 오른쪽의 `wget`이 각각 어느 주소에 도착하는지 살펴보세요. 슬라이더를 움직여 수신 주소를 대조하는 순간에 멈춰 보세요.
 
@@ -140,39 +69,6 @@ curl: (52) Empty reply from server
 여기에는 `127.0.0.1`이 두 번 등장합니다. 도커의 `-p`에 적은 주소는 **호스트에서 요청을 받을 주소**입니다. Nginx의 `listen`에 적은 주소는 **컨테이너 안에서 요청을 받을 주소**입니다. 호스트에서 전달한 요청은 컨테이너의 네트워크 인터페이스에 할당된 IP 주소로 들어옵니다. Nginx는 그 주소에서 기다리고 있지 않습니다.
 
 그림에서 Nginx의 수신 주소만 **0.0.0.0:80**으로 바꿔 보세요. 이제 왼쪽 요청도 응답을 받습니다. 로컬 개발 서버라면 호스트 쪽은 `-p 127.0.0.1:8080:80`으로 두고, 컨테이너 안의 웹 서버가 `0.0.0.0:80`에서 수신하도록 설정할 수 있습니다. 여기서 `0.0.0.0`은 그 컨테이너의 모든 로컬 IPv4 주소를 뜻합니다. 같은 네트워크의 다른 컨테이너에서도 접속할 수 있다는 점을 염두에 두세요.
-
-### Nginx가 실제로 기다리는 주소 확인하기
-
-설정 파일만 읽어서는 지금 실행 중인 서버가 그 설정으로 동작하는지 알 수 없습니다. `netstat -nlt`를 실행하면 TCP 연결을 기다리는 소켓의 주소와 포트가 숫자로 나옵니다. 먼저 기존 컨테이너에서 확인한 뒤, `listen`의 주소 한 곳만 고친 설정으로 새 컨테이너를 띄워 보겠습니다.
-
-```sh
-docker exec "$localonly" netstat -nlt
-fixed=$(docker run -d -p 127.0.0.1::80 --entrypoint sh nginx:1.30.6-alpine -c '
-  echo "events {} http { server { listen 0.0.0.0:80; location / { return 200 inside; } } }" > /tmp/local.conf
-  exec nginx -c /tmp/local.conf -g "daemon off;"
-')
-fixedaddr=$(docker port "$fixed" 80/tcp)
-echo "$fixedaddr"
-docker exec "$fixed" netstat -nlt
-curl --noproxy '*' --max-time 3 -sS "http://$fixedaddr/"
-echo
-```
-
-두 출력에서 `Local Address` 열과 접속 결과를 추리면 다음과 같습니다.
-
-```text
-127.0.0.1:80
-0.0.0.0:80
-inside
-```
-
-이번에는 노트북에서 보낸 요청에도 `inside`라는 응답이 왔습니다. 두 컨테이너 모두 호스트 쪽은 `127.0.0.1`에만 포트를 열었습니다. 웹 서버가 요청을 받는 범위를 컨테이너 안에서 넓힌 것만으로 연결이 됐습니다.
-
-이제 실습에서 만든 컨테이너 다섯 개를 삭제합니다. 포트 매핑도 함께 사라집니다.
-
-```sh
-docker rm -f "$localonly" "$fixed" "$site" "$other" "$plain"
-```
 
 ## <span id="8080과-80" /><span id="목적지-변환" />호스트로 들어오는 연결
 
@@ -200,15 +96,11 @@ Docker Desktop의 로컬 포트 전달에는 호스트와 가상 머신 사이�
 
 결국 호스트가 새 연결을 받아야 하는지가 관건입니다. 외부 브라우저가 먼저 web에 접속하려면 어디로 전달할지 정해 둬야 합니다. web이 먼저 건 연결에 응답이 돌아올 때는 이미 그 정보가 있습니다.
 
-<Prediction client:visible question="이미지에 EXPOSE 80만 기록하고 실행 시 포트를 공개하지 않았습니다. 호스트 8080번이 web으로 연결될까요?" options={['연결된다','전달 규칙이 없다']} correct={1} reason="EXPOSE는 이미지가 사용할 포트를 설명합니다. 특정 호스트 포트를 연결하려면 실행할 때 매핑을 지정합니다." />
-
 ## <span id="접속-범위" />공개할 주소 정하기
 
 호스트 주소를 생략한 `-p 8080:80`은 기본 설정에서 모든 호스트 인터페이스에 공개될 수 있습니다. 로컬 개발에서 호스트만 접속할 용도라면 `-p 127.0.0.1:8080:80`처럼 바인딩할 주소를 지정할 수 있습니다.
 
 <HostScope />
-
-Docker 문서는 28.0.0 이전 버전의 동일 L2 네트워크 관련 예외도 설명합니다. 실제 외부 접근 가능 여부는 라우팅과 방화벽 구성까지 함께 확인해야 합니다.
 
 처음의 `first`와 `second`를 다시 생각해 봅시다. 브라우저에서 어느 서버로 갈지는 주소창에 쓴 호스트 포트가 결정했습니다. 서버가 교체될 때마다 연결할 대상이 바뀐다면 이 관계를 누가 관리해야 할까요? [Kubernetes에서 Pod가 교체되는 과정](/kubernetes/pod-recovery/)으로 이어집니다.
 

@@ -30,7 +30,7 @@ function Loopback({ db, active }: { db: boolean; active: boolean }) {
       </text>
       <rect x="181" y="39" width="97" height="65" rx="8" fill="#19212c" stroke="#52647a" />
       <text x="229" y="64" fill="#b8c7d9" fontSize="14">
-        Nginx
+        {db ? 'httpd' : 'Nginx'}
       </text>
       <text x="229" y="88" fill="#f2f5fc" fontSize="18" fontWeight="620">
         {db ? '5432' : '80'}
@@ -78,7 +78,7 @@ export function Localhost() {
       </div>
       <figcaption aria-live="polite">
         {shared
-          ? '세 번째 컨테이너에서 실행한 wget과 db의 Nginx는 같은 lo를 씁니다. 5432번에서 db-ok가 돌아옵니다.'
+          ? '세 번째 컨테이너에서 실행한 wget과 db의 httpd는 같은 lo를 씁니다. 5432번에서 db-ok가 돌아옵니다.'
           : 'wget이 쓰는 lo는 web에 있습니다. 여기서는 80번만 열려 있어 5432번 연결을 거절합니다.'}
       </figcaption>
     </figure>
@@ -188,7 +188,7 @@ export function AfterDisconnect() {
       </div>
       <figcaption>
         {off
-          ? 'web이 쓸 수 있는 db 별칭이 사라졌습니다. db의 lo와 Nginx는 그대로 남습니다.'
+          ? 'web이 쓸 수 있는 db 별칭이 사라졌습니다. db의 lo와 httpd는 그대로 남습니다.'
           : '두 컨테이너가 같은 브리지에 연결돼 있습니다. db는 이 네트워크에 등록한 별칭입니다.'}
       </figcaption>
     </figure>

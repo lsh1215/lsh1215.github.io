@@ -107,15 +107,14 @@ export function TestTimes() {
     <figure className="pt-figure pt-eval">
       <div className="pt-axis">
         <b>평가 시각</b>
-        {time.map((t, i) => (
+        {time.map((t) => (
           <div key={t}>
             <b>{t}</b>
-            <small>{['1h', '1h30m', '2h'][i]}</small>
           </div>
         ))}
         {[2, 1].map((end) => (
           <div className="pt-eval-row" key={end}>
-            <b>{end === 2 ? '2h' : '1h30m'}</b>
+            <b>{time[end]}</b>
             {recent.map((v, i) => (
               <div key={i} data-pos={i === end ? 'end' : i === end - 1 ? 'start' : 'outside'}>
                 <span>{v}°</span>
@@ -126,7 +125,7 @@ export function TestTimes() {
         ))}
       </div>
       <figcaption>
-        두 테스트에서 조회 범위는 모두 30분입니다. 평가 시각을 앞당기면 11시 30분의 22도가 왼쪽 끝에서 오른쪽
+        두 경우 모두 조회 범위는 모두 30분입니다. 평가 시각을 앞당기면 11시 30분의 22도가 왼쪽 끝에서 오른쪽
         끝으로 바뀌어 계산에 들어갑니다.
       </figcaption>
     </figure>

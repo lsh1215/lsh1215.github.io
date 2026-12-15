@@ -184,6 +184,7 @@ export default function IndexLookup() {
   ];
   return (
     <figure
+      id="figure"
       className="rdbr rdbr-lookup"
       aria-label="주문 번호로 두 트리 탐색하기"
       data-order={target}

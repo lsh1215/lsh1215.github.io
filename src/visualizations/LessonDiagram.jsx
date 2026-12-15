@@ -212,9 +212,6 @@ export default function LessonDiagram({ name, tab, values: initial }) {
           <p>
             {legend} {note}
           </p>
-          <p>
-            <strong>생각해 보기</strong> {steps[step][2]}
-          </p>
         </details>
       </figcaption>
     </figure>

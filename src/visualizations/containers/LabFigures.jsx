@@ -189,10 +189,10 @@ export function PortPair() {
       title="각기 다른 두 호스트 포트가 각 컨테이너의 80번에 연결되는 과정"
       height={170}
       label="curl로 요청할 포트"
-      options={['50406', '50409']}
+      options={['8080', '8081']}
       results={[
-        '첫 번째 규칙이 site의 80번으로 전달합니다. 응답 본문은 first입니다.',
-        '목적지 포트만 바꾸면 other의 80번에 도착합니다. 응답은 second입니다.',
+        '첫 번째 규칙이 ln-site의 80번으로 전달합니다. 응답 본문은 first입니다.',
+        '목적지 포트만 바꾸면 ln-other의 80번에 도착합니다. 응답은 second입니다.',
       ]}
     >
       {(i) => (
@@ -203,7 +203,7 @@ export function PortPair() {
           <Caption x={265} y={15} tone="sub">
             컨테이너
           </Caption>
-          {[50406, 50409].map((port, j) => {
+          {[8080, 8081].map((port, j) => {
             const y = 34 + j * 72;
             return (
               <g key={port}>
@@ -213,7 +213,7 @@ export function PortPair() {
                   y={y}
                   h={49}
                   w={134}
-                  name={j ? 'other · 80' : 'site · 80'}
+                  name={j ? 'ln-other · 80' : 'ln-site · 80'}
                   info={j ? 'second' : 'first'}
                   state={i === j ? 'active' : ''}
                 />

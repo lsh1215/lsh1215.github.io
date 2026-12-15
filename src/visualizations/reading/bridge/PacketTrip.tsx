@@ -18,7 +18,7 @@ const remote = [
   ],
   ['브리지', '브리지는 프레임에 적힌 목적지 MAC 주소를 보고 db 쪽 포트로 보냅니다.'],
   ['두 번째 veth 쌍', '호스트에 있는 두 번째 쌍의 한쪽 끝에서 프레임을 보내면 db의 eth0에서 받습니다.'],
-  ['db의 5432번', 'db의 Nginx가 연결을 받습니다. HTTP 요청에 돌아오는 응답은 db-ok입니다.'],
+  ['db의 5432번', 'db의 httpd가 연결을 받습니다. HTTP 요청에 돌아오는 응답은 db-ok입니다.'],
 ];
 
 function Terminal() {
@@ -275,7 +275,7 @@ export default function PacketTrip() {
         </div>
       </div>
       <figcaption>
-        실습의 IPv4 주소를 썼습니다. 브리지가 db의 MAC 주소를 이미 배웠다고 가정하고, 요청이 가는 길만 천천히
+        IPv4 주소는 예시입니다. 브리지가 db의 MAC 주소를 이미 배웠다고 가정하고, 요청이 가는 길만 천천히
         보여 줍니다.
       </figcaption>
     </figure>

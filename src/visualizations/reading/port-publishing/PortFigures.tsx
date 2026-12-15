@@ -74,7 +74,7 @@ export function PortEvidence() {
         </div>
       ))}
       <figcaption>
-        같은 plain 컨테이너를 세 가지 방법으로 확인했습니다. 호스트 포트가 없어도 안에서는 페이지가 열립니다.
+        포트를 공개하지 않은 Nginx 컨테이너입니다. 호스트 포트가 없어도 안에서는 페이지가 열립니다.
       </figcaption>
     </figure>
   );
@@ -123,7 +123,7 @@ function BindingMap({ compact, all, time }: { compact: boolean; all: boolean; ti
               {host ? '호스트 · curl' : '컨테이너 · wget'}
             </text>
             <text y="86" fill={source}>
-              {host ? '127.0.0.1:52926' : '127.0.0.1:80'}
+              {host ? '127.0.0.1:8080' : '127.0.0.1:80'}
             </text>
             <path d="M0 98V258" stroke="#43556a" strokeWidth="3" />
             <path
@@ -287,7 +287,7 @@ export function BindingLab() {
         {explanation}
       </div>
       <figcaption>
-        두 경우의 호스트 포트를 52926으로 고정했습니다. 두 요청의 목적지를 비교한 모형으로 실제 전송 시간과는
+        두 경우의 호스트 포트를 8080으로 고정했습니다. 두 요청의 목적지를 비교한 모형으로 실제 전송 시간과는
         다릅니다.
       </figcaption>
     </figure>
