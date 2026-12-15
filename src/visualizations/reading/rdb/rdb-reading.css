@@ -1,0 +1,230 @@
+.rdbr {
+  container-type: inline-size;
+  margin: 24px 0;
+  padding: 20px 0 15px;
+  border-block: 1px solid var(--line);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  line-height: 1.55;
+}
+.rdbr figcaption {
+  margin-top: 14px;
+  color: var(--soft);
+  font-size: 14px;
+  text-wrap: pretty;
+}
+.rdbr-head,
+.rdbr-switch,
+.rdbr-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rdbr-head {
+  margin-bottom: 10px;
+}
+.rdbr-head strong {
+  font-size: 17px;
+}
+.rdbr-head span,
+.rdbr-play {
+  color: var(--tone);
+  font-weight: 600;
+}
+.rdbr-switch {
+  padding: 3px;
+  border: 1px solid #344152;
+  background: #151c25;
+  border-radius: 10px;
+}
+.rdbr-switch button {
+  flex: 1;
+  white-space: nowrap;
+  border-radius: 7px;
+  padding: 6px 15px;
+  min-height: 36px;
+  font-weight: 600;
+  color: #b6c3d5;
+}
+.rdbr-switch button:is(:hover, [aria-pressed='true']) {
+  background: #183832;
+  color: var(--tone);
+}
+.rdbr-play {
+  min-height: 40px;
+  padding-inline: 8px;
+}
+.rdbr-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7%;
+  margin-block: 24px;
+}
+.rdbr-pair svg,
+.rdbr-map > svg {
+  display: block;
+  width: 100%;
+}
+.rdbr-map > svg {
+  max-width: 475px;
+  margin: 18px auto 0;
+}
+.rdbr-page {
+  transition: transform 0.56s cubic-bezier(0.3, 0, 0.14, 1);
+}
+.rdbr-map[data-layout='tree'] .rdbr-page:nth-of-type(3),
+.rdbr-map[data-layout='file'] .rdbr-page:nth-of-type(4) {
+  transition-delay: 0.12s;
+}
+.rdbr-wires {
+  animation: rdbr-appear 0.25s 0.45s both;
+}
+.rdbr-trace {
+  animation: rdbr-path 0.58s ease-in-out both;
+  stroke-dasharray: 1;
+}
+.rdbr-wires .rdbr-trace {
+  animation-delay: 0.42s;
+}
+.rdbr-cursor {
+  opacity: 0;
+}
+@supports (offset-path: path('M0 0H1')) {
+  .rdbr-cursor {
+    animation: rdbr-follow 0.58s ease-in-out both;
+  }
+}
+.rdbr-hit rect {
+  animation: rdbr-found 0.72s ease-out;
+}
+@keyframes rdbr-follow {
+  from {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  18%,
+  86% {
+    opacity: 1;
+  }
+  to {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes rdbr-found {
+  from {
+    stroke: var(--tone);
+    stroke-width: 2;
+    stroke-opacity: 1;
+  }
+  to {
+    stroke: var(--tone);
+    stroke-width: 1;
+    stroke-opacity: 0;
+  }
+}
+@keyframes rdbr-path {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rdbr-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.rdbr-strip {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12%;
+}
+.rdbr-strip > svg {
+  position: absolute;
+  width: min(9%, 42px);
+  left: 50%;
+  bottom: 23px;
+  transform: translate(-50%, 50%);
+}
+.rdbr-strip strong {
+  display: block;
+  margin-bottom: 10px;
+}
+.rdbr-keys {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.rdbr-keys span {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  background: #1b2330;
+  border: 1px solid #39495d;
+  border-radius: 6px;
+  color: #b1bdcd;
+  font-size: 16px;
+  font-weight: 600;
+}
+.rdbr-keys span[data-hit='true'] {
+  color: var(--tone);
+  background: #12342f;
+  border-color: #409c88;
+}
+.rdbr-compound > div + div {
+  margin-top: 18px;
+}
+@container (max-width: 565px) {
+  .rdbr-pair {
+    grid-template-columns: minmax(0, 360px);
+    justify-content: center;
+    gap: 18px;
+    margin-block: 18px;
+  }
+  .rdbr-pair > div + div {
+    border-top: 1px dashed #344152;
+    padding-top: 15px;
+  }
+  .rdbr-switch button {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+}
+@container (max-width: 390px) {
+  .rdbr-switch button {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+  .rdbr-head span,
+  .rdbr-play {
+    font-size: 14px;
+  }
+  .rdbr-keys {
+    gap: 2px;
+  }
+  .rdbr-keys span {
+    font-size: 14px;
+  }
+  .rdbr-compound .rdbr-keys span {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rdbr-page {
+    transition: none;
+  }
+  .rdbr-trace,
+  .rdbr-wires,
+  .rdbr-cursor,
+  .rdbr-hit rect {
+    animation: none;
+  }
+}

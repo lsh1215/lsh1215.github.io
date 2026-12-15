@@ -5,6 +5,7 @@ order: 4
 keywords: [네트워크, 포트 포워딩, NAT, DNAT, SNAT, 마스커레이드, masquerade, EXPOSE, publish]
 ---
 import { Ports } from '@/visualizations/containers/Network.jsx';
+import { PortEvidence, BindingLab, ReturnTrip, HostScope } from '@/visualizations/reading/port-publishing/PortFigures';
 import Prediction from '@/components/Prediction';
 import { PortPair } from '@/visualizations/containers/LabFigures.jsx';
 
@@ -41,6 +42,8 @@ docker image inspect --format '{{json .Config.ExposedPorts}}' nginx:1.30.6-alpin
 ```
 
 이미지를 만들 때 도커파일에 `EXPOSE 80`을 적어 두면 이렇게 이미지에 정보가 남습니다. 이 값은 아직 컨테이너를 하나도 실행하지 않은 상태에서도 확인할 수 있습니다. 따라서 서버가 실제로 요청을 받고 있는지를 판단하려면 아까처럼 접속을 해 봐야 합니다. 호스트의 어느 포트로 접속하면 되는지는 `docker port`로 따로 확인합니다.
+
+<PortEvidence />
 
 ## <span id="호스트-포트-찾기" />호스트에서 두 서버를 구별하는 방법
 
@@ -81,6 +84,8 @@ curl --noproxy '*' -sS "http://$second/"
 first
 second
 ```
+
+다시 실행했더니 이번에는 50406번과 50409번이 배정됐다고 해 봅시다. 그림에서 요청할 포트를 바꿔 보세요. 응답이 `second`로 바뀔 때 Nginx의 포트도 바뀔까요?
 
 <PortPair client:visible />
 
@@ -128,9 +133,13 @@ curl: (52) Empty reply from server
 
 첫 줄을 보면 포트는 잘 연결돼 있습니다. 두 번째 줄을 보니 Nginx도 응답합니다. 그런데 호스트에서 실행한 `curl`은 응답을 받지 못했습니다. 위 메시지는 Docker Desktop에서 확인한 결과이고, 환경에 따라 연결이 끊어졌다는 오류가 나오기도 합니다.
 
+그림에서 왼쪽의 `curl`과 오른쪽의 `wget`이 각각 어느 주소에 도착하는지 살펴보세요. 슬라이더를 움직여 수신 주소를 대조하는 순간에 멈춰 보세요.
+
+<BindingLab client:visible />
+
 여기에는 `127.0.0.1`이 두 번 등장합니다. 도커의 `-p`에 적은 주소는 **호스트에서 요청을 받을 주소**입니다. Nginx의 `listen`에 적은 주소는 **컨테이너 안에서 요청을 받을 주소**입니다. 호스트에서 전달한 요청은 컨테이너의 네트워크 인터페이스에 할당된 IP 주소로 들어옵니다. Nginx는 그 주소에서 기다리고 있지 않습니다.
 
-로컬 개발 서버라면 호스트 쪽은 `-p 127.0.0.1:8080:80`으로 두고, 컨테이너 안의 웹 서버가 `0.0.0.0:80`에서 수신하도록 설정할 수 있습니다. 여기서 `0.0.0.0`은 그 컨테이너의 모든 로컬 IPv4 주소를 뜻합니다. 같은 네트워크의 다른 컨테이너에서도 접속할 수 있다는 점을 염두에 두세요.
+그림에서 Nginx의 수신 주소만 **0.0.0.0:80**으로 바꿔 보세요. 이제 왼쪽 요청도 응답을 받습니다. 로컬 개발 서버라면 호스트 쪽은 `-p 127.0.0.1:8080:80`으로 두고, 컨테이너 안의 웹 서버가 `0.0.0.0:80`에서 수신하도록 설정할 수 있습니다. 여기서 `0.0.0.0`은 그 컨테이너의 모든 로컬 IPv4 주소를 뜻합니다. 같은 네트워크의 다른 컨테이너에서도 접속할 수 있다는 점을 염두에 두세요.
 
 ### Nginx가 실제로 기다리는 주소 확인하기
 
@@ -173,7 +182,7 @@ docker rm -f "$localonly" "$fixed" "$site" "$other" "$plain"
 
 외부 클라이언트가 알고 있는 목적지는 `192.0.2.10:8080`입니다. 호스트에서 이 연결에 일치하는 포트 전달 규칙을 적용하면 목적지가 `172.20.0.3:80`으로 바뀝니다. 이처럼 목적지 주소를 바꾸는 처리를 DNAT(Destination Network Address Translation)라고 합니다. 서버에서 돌아오는 응답에는 반대 방향으로 변환이 적용되므로 클라이언트는 처음 접속한 주소와 계속 통신할 수 있습니다.
 
-그림에서 요청할 포트를 80으로 바꾸면 호스트의 8080번 규칙에 걸리지 않습니다. 이번에는 포트를 다시 8080으로 되돌리고 수신 주소를 루프백으로 바꿔 보세요. 요청이 컨테이너까지 전달되더라도 도착한 주소에 서버가 없습니다. 조금 전 `inside`가 노트북에서 보이지 않던 경우입니다.
+그림에서 요청할 포트를 80으로 바꾸면 호스트의 8080번 규칙에 걸리지 않습니다. 요청이 호스트에서 멈춥니다. 앞서 Nginx가 루프백에서만 수신하던 경우는 한 단계 더 진행됐습니다. 그때는 요청이 컨테이너까지 전달됐지만 도착한 주소에서 기다리는 서버가 없었습니다.
 
 Docker Desktop의 로컬 포트 전달에는 호스트와 가상 머신 사이의 전달 과정도 포함됩니다. 그림은 리눅스에서 외부 요청을 처리하는 경로를 설명하기 위해 단순화한 것입니다.
 
@@ -183,16 +192,28 @@ Docker Desktop의 로컬 포트 전달에는 호스트와 가상 머신 사이�
 
 브리지의 기본 마스커레이드 설정에서는 패킷이 호스트를 떠날 때 **출발지**가 바뀝니다. 컨테이너의 사설 IP 자리에 호스트가 패킷을 내보내는 인터페이스의 IP가 들어갑니다. 커널은 어느 컨테이너가 이 연결을 시작했는지 추적하므로, 돌아온 응답을 다시 web에 전달할 수 있습니다.
 
+이렇게 출발지를 바꾸는 처리를 **SNAT**(Source Network Address Translation)라고 합니다. 마스커레이드는 나가는 인터페이스의 주소를 쓰는 SNAT 방식입니다. 아래에서 **호스트 통과**를 누르고, **API 응답**으로 넘어갈 때 방금 바뀐 출발지 주소가 어느 칸에 나타나는지 확인해 보세요.
+
+<ReturnTrip client:visible />
+
+응답의 목적지가 호스트 주소여도 41000번을 따로 공개할 필요는 없습니다. 이미 web이 시작한 연결의 응답이기 때문입니다.
+
 결국 호스트가 새 연결을 받아야 하는지가 관건입니다. 외부 브라우저가 먼저 web에 접속하려면 어디로 전달할지 정해 둬야 합니다. web이 먼저 건 연결에 응답이 돌아올 때는 이미 그 정보가 있습니다.
 
 <Prediction client:visible question="이미지에 EXPOSE 80만 기록하고 실행 시 포트를 공개하지 않았습니다. 호스트 8080번이 web으로 연결될까요?" options={['연결된다','전달 규칙이 없다']} correct={1} reason="EXPOSE는 이미지가 사용할 포트를 설명합니다. 특정 호스트 포트를 연결하려면 실행할 때 매핑을 지정합니다." />
 
 ## <span id="접속-범위" />공개할 주소 정하기
 
-호스트 주소를 생략한 `-p 8080:80`은 기본 설정에서 모든 호스트 인터페이스에 공개될 수 있습니다. 로컬 개발에서 호스트만 접속할 용도라면 `-p 127.0.0.1:8080:80`처럼 바인딩할 주소를 지정할 수 있습니다. Docker 문서는 28.0.0 이전 버전의 동일 L2 네트워크 관련 예외도 설명합니다. 실제 외부 접근 가능 여부는 라우팅과 방화벽 구성까지 함께 확인해야 합니다.
+호스트 주소를 생략한 `-p 8080:80`은 기본 설정에서 모든 호스트 인터페이스에 공개될 수 있습니다. 로컬 개발에서 호스트만 접속할 용도라면 `-p 127.0.0.1:8080:80`처럼 바인딩할 주소를 지정할 수 있습니다.
+
+<HostScope />
+
+Docker 문서는 28.0.0 이전 버전의 동일 L2 네트워크 관련 예외도 설명합니다. 실제 외부 접근 가능 여부는 라우팅과 방화벽 구성까지 함께 확인해야 합니다.
 
 처음의 `first`와 `second`를 다시 생각해 봅시다. 브라우저에서 어느 서버로 갈지는 주소창에 쓴 호스트 포트가 결정했습니다. 서버가 교체될 때마다 연결할 대상이 바뀐다면 이 관계를 누가 관리해야 할까요? [Kubernetes에서 Pod가 교체되는 과정](/kubernetes/pod-recovery/)으로 이어집니다.
 
 ### 더 읽기
 
 44BITS의 [Docker 입문과 서버 배포](https://www.44bits.io/posts/easy-deploy-with-docker/)와 [브리지와 NAT 구성 실습](https://www.44bits.io/posts/container-network-2-ip-command-and-network-namespace/)에서 다룬 두 방향을 비교했습니다. [docker port 사용법](https://docs.docker.com/reference/cli/docker/container/port/)에서 매핑 조회 방법을 확인할 수 있습니다. 세부 동작은 Docker의 [포트 공개](https://docs.docker.com/engine/network/port-publishing/), [브리지 드라이버](https://docs.docker.com/engine/network/drivers/bridge/), [EXPOSE](https://docs.docker.com/reference/dockerfile/#expose)를 참고했습니다.
+
+Nginx의 [listen 지시어](https://nginx.org/en/docs/http/ngx_http_core_module.html#listen)와 Linux의 [IPv4 바인딩](https://man7.org/linux/man-pages/man7/ip.7.html), Netfilter의 [연결별 NAT 처리](https://www.netfilter.org/documentation/HOWTO/NAT-HOWTO-5.html)와 [마스커레이드](https://www.netfilter.org/documentation/HOWTO/NAT-HOWTO-6.html)에서 주소가 선택되는 과정을 확인할 수 있습니다.

@@ -1,0 +1,252 @@
+.esr {
+  container: esr / inline-size;
+  margin: 26px 0;
+  border-block: 1px solid #303946;
+  padding: 18px 0;
+  color: #e6edf7;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+}
+.esr svg {
+  display: block;
+}
+.esr strong {
+  font-size: 19px;
+}
+.esr figcaption {
+  color: #aab6c9;
+  font-size: 14px;
+  margin-top: 12px;
+  text-wrap: pretty;
+}
+.esr-head,
+.esr-controls,
+.esr-controls > div,
+.esr-feedback,
+.esr-case,
+.esr-tests,
+.esr-slider,
+.esr-score,
+.esr-events {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.esr-head,
+.esr-controls,
+.esr-case,
+.esr-events {
+  justify-content: space-between;
+}
+.esr-head span,
+.esr-replay {
+  font-size: 14px;
+  color: #c8bfdc;
+}
+.esr-replay {
+  min-height: 36px;
+}
+.esr-controls {
+  margin: 12px 0 24px;
+}
+.esr-controls button {
+  border: 1px solid #3d4759;
+  padding: 6px 14px;
+  border-radius: 24px;
+  font-size: 15px;
+  min-height: 39px;
+  background: #191f2a;
+}
+.esr-controls button:hover {
+  border-color: var(--tone);
+}
+.esr-controls button[aria-pressed='true'] {
+  background: var(--tone);
+  border-color: var(--tone);
+  color: #181123;
+  font-weight: 700;
+}
+.esr-wide,
+.esr-small {
+  width: 100%;
+  margin: auto;
+  max-width: 676px;
+}
+.esr .esr-small {
+  display: none;
+  max-width: 390px;
+}
+.esr-miss {
+  opacity: 0.28;
+  filter: grayscale(0.84);
+}
+.esr-feedback {
+  margin-top: 16px;
+  flex-wrap: wrap;
+  gap: 5px 15px;
+}
+.esr-feedback strong {
+  font-size: 16px;
+  color: var(--tone);
+}
+.esr-feedback span {
+  font-size: 15px;
+}
+.esr-case {
+  gap: 18px;
+  margin: 16px 0 20px;
+}
+.esr-words {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  flex: 1;
+  padding-bottom: 16px;
+}
+.esr-words span {
+  margin-right: 5px;
+  text-align: center;
+  border-radius: 8px;
+  background: #202734;
+  padding: 3px 0 6px;
+  color: #ffc08d;
+}
+.esr-words small {
+  display: block;
+  color: #aebad0;
+}
+.esr-words [data-term='밤'] {
+  color: #d1b5ff;
+  background: #2a253e;
+}
+.esr-words [data-term='바다'] {
+  color: #6ce3dc;
+  background: #163034;
+}
+.esr-words svg {
+  position: absolute;
+  bottom: 0;
+  left: calc(12.5% - 3px);
+  width: 25%;
+  height: 14px;
+}
+.esr-tests {
+  width: 190px;
+  justify-content: space-around;
+}
+.esr [data-pass='false'] {
+  color: #ffb886;
+}
+.esr [data-pass='true'] {
+  color: #75e0c7;
+}
+.esr-slider {
+  margin: 20px 0;
+  font-size: 14px;
+}
+.esr-slider input {
+  min-width: 0;
+  flex: 1;
+  accent-color: var(--tone);
+}
+.esr-slider b {
+  width: 34px;
+  text-align: right;
+}
+.esr-score {
+  font-size: 15px;
+  margin: 12px 0;
+}
+.esr-score span {
+  width: 90px;
+}
+.esr-score > div {
+  flex: 1;
+  background: #222c38;
+  border-radius: 8px;
+}
+.esr-score > div > div {
+  height: 13px;
+  background: var(--tone);
+  border-radius: 8px;
+}
+.esr-score + .esr-score > div > div {
+  background: #6ce3dc;
+}
+.esr-events {
+  margin: 18px 0;
+  align-items: stretch;
+  gap: 0;
+}
+.esr-events > div {
+  display: grid;
+  justify-items: center;
+  width: 33.333%;
+  gap: 3px;
+}
+.esr-events > div + div {
+  border-left: 1px solid #303946;
+}
+.esr-events small {
+  color: #adb7ca;
+}
+@container esr (max-width:535px) {
+  .esr .esr-small {
+    display: block;
+  }
+  .esr .esr-wide {
+    display: none;
+  }
+  .esr-controls,
+  .esr-controls > div {
+    gap: 4px;
+  }
+  .esr-controls button {
+    font-size: clamp(13px, 4cqw, 15px);
+    padding-inline: clamp(6px, 2.3cqw, 11px);
+  }
+  .esr-tests {
+    width: 78px;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+  }
+  .esr-case {
+    gap: 2px;
+    font-size: clamp(13px, 4cqw, 16px);
+  }
+  .esr-events {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .esr-play .esr-trace {
+    stroke-dasharray: 100;
+    animation: esr-draw 0.74s ease both;
+  }
+  .esr-play .esr-hit {
+    animation: esr-light 0.52s 0.57s ease both;
+  }
+  .esr-score > div > div {
+    transition: width 0.22s ease;
+  }
+}
+@keyframes esr-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes esr-light {
+  from {
+    opacity: 0.26;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

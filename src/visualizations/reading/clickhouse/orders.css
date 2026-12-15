@@ -1,0 +1,412 @@
+.ch-plate {
+  --ch-face: #171e29;
+  --ch-rule: #3a4555;
+  --ch-active: color-mix(in srgb, var(--tone) 11%, var(--paper));
+  --ch-blue: #89c2ff;
+  --ch-green: #76dfbf;
+  container-type: inline-size;
+  margin: 26px 0;
+  padding: 18px 0 15px;
+  border-block: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.ch-plate figcaption {
+  font-size: 14px;
+  margin-top: 14px;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.ch-plate .ch-title,
+.ch-slip,
+.ch-controls,
+.ch-heading,
+.ch-blocks > div,
+.ch-coordinates > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ch-plate .ch-title {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.ch-title strong {
+  font-size: 16px;
+}
+.ch-title > span {
+  color: var(--soft);
+  font-size: 14px;
+}
+.ch-plate button,
+.ch-plate [data-hit] {
+  border-radius: 8px;
+  border: 1px solid var(--ch-rule);
+  background: var(--ch-face);
+  color: var(--ink);
+}
+.ch-plate button {
+  min-height: 40px;
+  padding: 5px 13px;
+  font-weight: 600;
+}
+.ch-plate button:hover:enabled,
+.ch-plate button[aria-pressed='true'],
+.ch-plate [data-hit='true'] {
+  color: var(--tone);
+  border-color: var(--tone);
+  background: var(--ch-active);
+}
+.ch-plate button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ch-readout {
+  font-size: 15px;
+  margin-top: 12px;
+}
+.ch-readout strong {
+  color: var(--tone);
+}
+
+/* Keep the selected position aligned across all three column files. */
+.ch-rack {
+  margin-left: 48px;
+  position: relative;
+  display: grid;
+  gap: 6px;
+}
+.ch-col,
+.ch-keys,
+.ch-groups {
+  display: grid;
+  position: relative;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.ch-col b,
+.ch-source b,
+.ch-destination b {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--soft);
+  white-space: nowrap;
+}
+.ch-col span,
+.ch-col button {
+  padding: 7px 0;
+  text-align: center;
+  font-size: clamp(13px, 3.8cqi, 16px);
+}
+.ch-col span[data-hit='false'] {
+  border-color: transparent;
+  color: #bec8d5;
+}
+.ch-cursor {
+  position: absolute;
+  inset-block: -4px;
+  width: calc(100% / 6);
+  pointer-events: none;
+  outline: 1px dashed var(--tone);
+  border-radius: 10px;
+  transition: left 0.35s ease;
+}
+.ch-slip {
+  justify-content: center;
+  margin-top: 16px;
+  padding: 9px 0;
+  background: linear-gradient(90deg, transparent, var(--ch-active), transparent);
+  color: var(--tone);
+}
+.ch-slip svg {
+  width: 40px;
+}
+.ch-slip span {
+  border-left: 1px solid var(--ch-rule);
+  padding-left: 10px;
+  color: var(--ink);
+}
+
+/* The first coordinate picks a compressed block. Only the second moves the pointer. */
+.ch-keys,
+.ch-groups {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ch-coordinates > div:first-child {
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding: 9px 4px;
+  border-block: 1px solid var(--line);
+}
+.ch-coordinates > div:first-child b {
+  color: var(--tone);
+}
+.ch-coordinates > div:first-child span {
+  color: var(--ch-blue);
+  border-left: 1px solid var(--ch-rule);
+  padding-left: 9px;
+}
+.ch-heading {
+  margin: 18px 0 10px;
+}
+.ch-heading b {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: #223754;
+  color: var(--ch-blue);
+  font-size: 13px;
+}
+.ch-blocks,
+.ch-buffer {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 6px;
+}
+.ch-blocks > div {
+  justify-content: center;
+  color: var(--soft);
+  padding: 10px 2px;
+  background-image: repeating-linear-gradient(120deg, transparent 0 6px, #ffffff06 6px 8px);
+}
+.ch-blocks > [data-hit='true'] {
+  color: var(--ch-blue);
+  border-color: currentColor;
+  background: repeating-linear-gradient(120deg, #182638 0 6px, #1e3046 6px 8px);
+}
+.ch-buffer {
+  position: relative;
+  margin-top: 30px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ch-buffer > div {
+  display: grid;
+  place-items: center;
+  padding: 5px 0 8px;
+}
+.ch-buffer > div:empty,
+.ch-buffer > div:has(span:empty) {
+  visibility: hidden;
+}
+.ch-buffer span {
+  font-size: 13px;
+  color: var(--soft);
+}
+.ch-pointer {
+  color: var(--tone);
+  position: absolute;
+  top: -20px;
+  transform: translateX(-50%);
+  transition: left 0.4s ease;
+}
+
+/* Originals remain visible as slots while their receipts move to the new part. */
+.ch-deck {
+  --ch-h: clamp(56px, 13cqi, 82px);
+  margin: 4px 4px 14px 26px;
+  position: relative;
+}
+.ch-deck [data-part='0'] {
+  --ch-source: var(--ch-blue);
+}
+.ch-deck [data-part='1'] {
+  --ch-source: var(--ch-green);
+}
+.ch-source,
+.ch-destination {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: center;
+  position: relative;
+  height: var(--ch-h);
+}
+.ch-source b {
+  color: var(--ch-source);
+}
+.ch-source > div {
+  text-align: center;
+  margin-inline: 2px;
+  color: #909daf;
+  line-height: calc(var(--ch-h) - 14px);
+  border: 1px dashed #384454;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.ch-destination {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, var(--ch-h));
+  row-gap: 20px;
+  margin-top: 24px;
+  height: calc(2 * var(--ch-h) + 20px);
+}
+.ch-destination b {
+  color: var(--tone);
+}
+.ch-destination .ch-pair {
+  position: relative;
+  margin-inline: 2px;
+  height: 100%;
+  border-style: dashed;
+  background: var(--paper);
+}
+.ch-pair[data-next='true'] {
+  border-color: var(--tone);
+}
+.ch-pair[data-hit='true'] {
+  border-style: solid;
+}
+.ch-pair span {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  bottom: 100%;
+  font-size: 13px;
+  line-height: 20px;
+}
+.ch-ticket {
+  position: absolute;
+  grid-template-columns: minmax(0, 1fr);
+  width: calc(100% / 6);
+  height: var(--ch-h);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  transition:
+    top 0.62s cubic-bezier(0.3, 0, 0.28, 1),
+    left 0.62s cubic-bezier(0.3, 0, 0.28, 1);
+  color: var(--ch-source);
+}
+.ch-ticket svg {
+  width: min(86%, calc(var(--ch-h) * 0.74));
+  display: block;
+}
+.ch-ticket[data-front='true'],
+.ch-ticket[data-last='true'] {
+  z-index: 2;
+  --ch-face: var(--ch-source);
+  color: var(--paper);
+}
+.ch-ticket[data-last='true'] {
+  z-index: 3;
+}
+.ch-ticket[data-placed='false'][data-front='false'] {
+  --ch-face: #18202d;
+}
+.ch-merge .ch-controls button {
+  flex: 1;
+  padding-inline: 2px;
+}
+.ch-merge .ch-controls button:first-child {
+  flex: 1.5;
+  color: var(--paper);
+  background: var(--tone);
+  border-color: var(--tone);
+}
+.ch-merge input {
+  width: 100%;
+  margin: 8px 0 0;
+  height: 32px;
+  display: block;
+  accent-color: var(--tone);
+}
+.ch-merge .ch-readout {
+  margin-top: 4px;
+  min-height: 1.5em;
+}
+
+/* Plan rows use the same grid so each highlighted pair represents two rows. */
+.ch-plan {
+  padding-top: 14px;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.ch-plan .ch-title {
+  margin-bottom: 8px;
+}
+.ch-plan .ch-title span {
+  color: var(--tone);
+}
+.ch-strip {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  align-items: center;
+  margin-top: 6px;
+}
+.ch-strip b {
+  color: var(--soft);
+}
+.ch-groups > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  color: #adb6c4;
+}
+.ch-groups span {
+  text-align: center;
+  padding-block: 5px;
+  border-radius: 5px;
+}
+.ch-groups span + span {
+  border-left: 1px solid var(--ch-rule);
+}
+.ch-groups [data-match='true'] {
+  color: var(--paper);
+  background: var(--tone);
+  font-weight: 700;
+}
+.ch-total {
+  margin-top: 7px;
+  text-align: right;
+  font-size: 14px;
+}
+@container (max-width: 440px) {
+  .ch-plate .ch-title {
+    gap: 4px;
+  }
+  .ch-controls {
+    gap: 4px;
+  }
+  .ch-controls button {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  .ch-rack {
+    margin-left: 38px;
+  }
+  .ch-col,
+  .ch-groups {
+    gap: 4px;
+  }
+  .ch-col b {
+    font-size: 13px;
+    right: calc(100% + 6px);
+  }
+  .ch-merge .ch-readout {
+    min-height: 3em;
+  }
+  .ch-slip,
+  .ch-coordinates {
+    font-size: 14px;
+  }
+  .ch-blocks > div {
+    gap: 4px;
+  }
+  .ch-blocks svg {
+    width: 21px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ch-ticket,
+  .ch-pointer,
+  .ch-cursor {
+    transition: none;
+  }
+}

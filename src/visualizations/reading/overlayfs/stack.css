@@ -1,0 +1,224 @@
+.ls-stack {
+  container-type: inline-size;
+  margin: 28px 0;
+  border-block: 1px solid var(--line);
+  padding: 16px 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.ls-head,
+.ls-result,
+.ls-controls,
+.ls-result > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ls-head,
+.ls-result > div {
+  justify-content: space-between;
+}
+.ls-head strong {
+  font:
+    600 16px ui-monospace,
+    monospace;
+}
+.ls-head button {
+  min-height: 42px;
+  color: var(--tone);
+  font-weight: 600;
+}
+.ls-head button:hover {
+  text-decoration: underline;
+}
+.ls-main {
+  display: grid;
+  gap: 14px;
+  align-items: center;
+  margin: 6px 0 20px;
+}
+.ls-scene {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  justify-self: center;
+  background: radial-gradient(ellipse at 36% 50%, #152435, transparent 69%);
+}
+.ls-base,
+.ls-upper,
+.ls-image {
+  transition: transform 0.72s cubic-bezier(0.26, 0.84, 0.26, 1);
+}
+.ls-detail,
+.ls-guides {
+  transition: opacity 0.28s 0.36s;
+}
+.ls-upper {
+  transform: translateY(65px);
+}
+.ls-image {
+  transform: translateY(156px);
+}
+.ls-base {
+  transform: translateY(246px);
+}
+.ls-stack[data-expanded='false'] .ls-upper {
+  transform: translateY(137px);
+}
+
+.ls-stack[data-expanded='false'] .ls-base {
+  transform: translateY(175px);
+}
+.ls-stack[data-expanded='false'] :is(.ls-detail, .ls-guides) {
+  opacity: 0;
+  transition-delay: 0s;
+}
+@keyframes ls-copy-up {
+  0% {
+    transform: translateY(156px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(65px);
+    opacity: 1;
+  }
+}
+.ls-lift {
+  animation: ls-copy-up 0.85s cubic-bezier(0.35, 0, 0.22, 1);
+}
+
+.ls-result {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.ls-result > div:first-child {
+  width: 100%;
+  color: #c5d1e0;
+  font-size: 14px;
+}
+.ls-result span {
+  color: #94a7bc;
+  font:
+    13px ui-monospace,
+    monospace;
+}
+.ls-result > div + div {
+  flex: 1;
+  background: #18212b;
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+.ls-result strong {
+  color: #7abfff;
+  font-size: 16px;
+}
+.ls-controls button {
+  border: 1px solid #3b4858;
+  border-radius: 8px;
+  min-height: 42px;
+  flex: 1;
+  color: #d0dbe8;
+  font-weight: 600;
+}
+.ls-controls button:is(:hover, [aria-pressed='true']) {
+  color: var(--tone);
+  background: #1d3044;
+  border-color: var(--tone);
+}
+.ls-stack figcaption {
+  color: #bdc9d8;
+  margin-top: 14px;
+  min-height: 3.2em;
+}
+@container (min-width:580px) {
+  .ls-main {
+    grid-template-columns: minmax(0, 1fr) 29%;
+    gap: 24px;
+  }
+  .ls-result {
+    display: grid;
+    gap: 10px;
+  }
+  .ls-result > div:first-child {
+    display: block;
+  }
+  .ls-result span {
+    display: block;
+  }
+  .ls-result strong {
+    font-size: 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls-stack * {
+    animation: none;
+    transition: none;
+  }
+}
+
+.ls-demo {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 18px;
+}
+.ls-demo svg {
+  width: 100%;
+  max-width: 310px;
+  justify-self: center;
+}
+.ls-lines {
+  display: grid;
+  gap: 5px;
+}
+.ls-lines button {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  min-height: 40px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 9px;
+  color: #bdc9d8;
+  font:
+    clamp(12px, 4.2cqi, 14px) ui-monospace,
+    monospace;
+}
+.ls-lines button:is(:hover, [aria-pressed='true']) {
+  border-color: var(--tone);
+  color: var(--tone);
+  background: #1a2b3d;
+}
+@container (min-width:568px) {
+  .ls-demo {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+}
+@keyframes ls-drop {
+  0% {
+    transform: translateY(-145px) rotate(-9deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) rotate(0);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ls-run .ls-drop,
+  .ls-added {
+    transform-origin: 155px 0;
+    animation: ls-drop 0.62s cubic-bezier(0.28, 0.6, 0.18, 1) both;
+  }
+  .ls-build[data-playing='false'] .ls-run .ls-drop {
+    animation-play-state: paused;
+  }
+}

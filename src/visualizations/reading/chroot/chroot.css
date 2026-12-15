@@ -1,0 +1,260 @@
+.cr-figure {
+  container-type: inline-size;
+  margin: 24px 0;
+  border-block: 1px solid var(--line);
+  padding: 18px 0;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.cr-figure figcaption {
+  margin-top: 15px;
+  font-size: 14px;
+  text-wrap: pretty;
+}
+.cr-figure button {
+  min-height: 40px;
+  padding: 6px 13px;
+  border-radius: 9px;
+  color: var(--ink);
+  border: 1px solid #364250;
+  font-weight: 590;
+  font-size: 14px;
+}
+.cr-figure button:hover,
+.cr-figure button[aria-pressed='true'],
+.cr-controls > button,
+.cr-inode button {
+  color: var(--tone);
+  border-color: color-mix(in srgb, var(--tone), transparent 50%);
+  background: color-mix(in srgb, var(--tone) 8%, transparent);
+}
+.cr-choices,
+.cr-controls,
+.cr-terminal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.cr-terminal {
+  gap: 14px;
+  margin-top: 16px;
+  padding: 8px;
+  background: #191f28;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.cr-terminal b {
+  color: var(--ink);
+  font-family: monospace;
+}
+.cr-wide,
+.cr-small {
+  display: block;
+  margin: 12px auto;
+  width: 100%;
+  max-width: 656px;
+}
+.cr-small {
+  display: none;
+  max-width: 380px;
+}
+.cr-controls {
+  gap: 18px;
+}
+.cr-walk figcaption {
+  text-align: center;
+  color: var(--ink);
+}
+.cr-ink {
+  stroke-dasharray: 1;
+  animation: cr-trace 0.65s ease both;
+}
+.cr-dot {
+  stroke-dasharray: 0.01 1;
+  animation:
+    cr-trace 0.65s ease both,
+    cr-fade 0.2s 0.5s forwards;
+}
+@keyframes cr-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes cr-fade {
+  to {
+    opacity: 0;
+  }
+}
+.cr-attempt,
+.cr-directory {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr minmax(28px, 0.6fr) 1fr 0.9fr;
+  text-align: center;
+  padding: 8px 5%;
+  font-size: 14px;
+}
+.cr-attempt + .cr-attempt {
+  border-top: 1px dashed #36404e;
+  margin-top: 9px;
+  padding-top: 16px;
+}
+.cr-figure b,
+.cr-figure svg:not(.cr-small, .cr-wide) {
+  display: block;
+}
+.cr-figure svg {
+  margin-inline: auto;
+}
+.cr-figure .cr-found {
+  color: var(--tone);
+}
+.cr-figure .cr-stop,
+.cr-attempt strong {
+  color: #ff988b;
+}
+.cr-attempt b,
+.cr-directory b,
+.cr-methods b {
+  color: var(--ink);
+  margin-top: 4px;
+  font-size: 15px;
+}
+.cr-join {
+  width: 100%;
+  height: 16px;
+}
+.cr-attempt .cr-join {
+  margin-bottom: 40px;
+}
+.cr-directory {
+  margin: 26px auto 12px;
+  max-width: 550px;
+  position: relative;
+  grid-template-columns: 1fr 0.8fr 1fr;
+  border: 1px solid #405167;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #18212b, transparent);
+  padding: 25px 3% 16px;
+}
+.cr-directory strong {
+  position: absolute;
+  left: 12px;
+  top: -13px;
+  font: 600 15px/24px monospace;
+  color: #abcef9;
+  border: 1px solid #405167;
+  background: #18212b;
+  border-radius: 6px;
+  padding-inline: 14px;
+}
+.cr-target {
+  margin-bottom: 30px;
+}
+.cr-target .cr-join {
+  margin-top: 6px;
+}
+.cr-inode {
+  text-align: center;
+}
+.cr-methods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+}
+.cr-merge {
+  width: 100%;
+  height: 40px;
+  color: var(--tone);
+  margin-top: 8px;
+}
+.cr-disk {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  margin: 0 auto 18px;
+  gap: 18px;
+  border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent);
+  border-radius: 14px;
+  padding: 12px 18px;
+  background: color-mix(in srgb, var(--tone) 6%, transparent);
+}
+.cr-disk svg,
+.cr-disk strong {
+  color: var(--tone);
+}
+.cr-disk strong {
+  font: 700 20px monospace;
+  animation: cr-write 0.36s ease-out;
+}
+.cr-disk span {
+  text-align: left;
+  padding-right: 18px;
+  border-right: 1px solid #405267;
+}
+.cr-disk span b {
+  display: inline;
+  color: var(--ink);
+}
+@keyframes cr-write {
+  from {
+    opacity: 0.4;
+    transform: translateY(-4px);
+  }
+}
+@container (max-width: 500px) {
+  .cr-figure .cr-wide {
+    display: none;
+  }
+  .cr-figure .cr-small {
+    display: block;
+  }
+  .cr-controls,
+  .cr-choices {
+    gap: 5px;
+  }
+  .cr-figure button {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+  .cr-terminal {
+    gap: 9px;
+    font-size: 13px;
+  }
+  .cr-attempt {
+    padding-inline: 0;
+    grid-template-columns: 1.4fr 0.42fr 1fr 1fr;
+  }
+  .cr-attempt,
+  .cr-directory,
+  .cr-methods,
+  .cr-methods b,
+  .cr-attempt b {
+    font-size: 13px;
+  }
+  .cr-disk {
+    padding: 10px;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .cr-disk span {
+    padding-right: 10px;
+  }
+  .cr-disk strong {
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-figure * {
+    animation: none;
+  }
+  .cr-dot {
+    display: none;
+  }
+}
