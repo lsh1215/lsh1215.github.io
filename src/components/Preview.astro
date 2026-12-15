@@ -50,8 +50,21 @@ const {slug,topic} = Astro.props;
    <text x="140" y="90">{slug==='bridge'?'bridge':'NAT'}</text>
    {(slug==='bridge'?['web','db']:['8080','80']).map((v,i)=><g transform={`translate(${76+128*i} 31)`}><rect x="-40" y="-15" width="80" height="30" rx="6" fill="currentColor" fill-opacity=".12"/><text>{v}</text></g>)}
  </> : topic==='kubernetes' ? <>
-   <path d="M140 44v20H54V80M140 64v16m0-16h86v16"/><rect x="79" y="14" width="122" height="30" rx="6"/><text x="140" y="29">{slug==='service'?'Service':'ReplicaSet'}</text>
-   {['A','B','C'].map((v,i)=><g transform={`translate(${54+86*i} 96)`} opacity={i===1?.45:1}><rect x="-32" y="-16" width="64" height="32" rx="6" fill="currentColor" fill-opacity=".12"/><text>Pod {v}</text></g>)}
+   <path d="M54 9h20l7 7v27l-4-3-4 3-5-3-5 3-5-3-4 3ZM74 9v8h7M59 22h13m-13 5h8m-8 5h15" stroke-linecap="round"/>
+   <path d="M87 26h35l-6-5m6 5-6 5"/>
+   <rect x="128" y="10" width="92" height="32" rx="9" fill="currentColor" fill-opacity=".1"/>
+   <text x="174" y="26">orders:80</text>
+   {slug==='service' ?
+     <path d="M174 42v15H78v13m-5-6 5 6 5-6M174 57h28v13m-5-6 5 6 5-6"/> :
+     <path d="M174 42v15h-34v13m-5-6 5 6 5-6M174 57h52v13m-5-6 5 6 5-6"/>}
+   {(slug==='service' ? [78,202] : [54,140,226]).map((x,i)=>
+     <g transform={`translate(${x} 94)`} color={slug!=='service'&&i===0?'#ff827a':undefined}>
+       <rect x="-36" y="-18" width="72" height="36" rx="5" fill="currentColor" fill-opacity=".075"/>
+       <path d="M-36 12h72M-30 15h6m45 0h9"/>
+       {slug!=='service'&&i===0 ? <path d="M-6-9 6 3m0-12L-6 3" stroke-width="2.6"/> :
+         (slug==='service' ? [0] : [-16,16]).map(dx=>
+           <path transform={`translate(${dx} -3)`} fill="currentColor" fill-opacity=".1" d="M-10-5 0-10 10-5V6L0 11-10 6ZM-10-5 0 0 10-5M0 0v11M-5-7.5 5-2.5v4"/>)}
+     </g>)}
  </> : <>
    <rect x="90" y="20" width="100" height="88" rx="9" fill="currentColor" fill-opacity=".1"/>
    <path d="M108 42h64M108 62h64M108 82h38"/>

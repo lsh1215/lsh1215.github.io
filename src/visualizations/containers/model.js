@@ -27,6 +27,3 @@ export function replicas(desired, phase) {
     missing: desired - existing - created,
   };
 }
-export function endpoints(label, ready) {
-  return ['A', 'B'].filter((_, i) => (i === 0 || label) && (i === 0 || ready));
-}

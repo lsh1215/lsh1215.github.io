@@ -1,0 +1,117 @@
+.replica-trace {
+  margin: 26px 0;
+  padding-block: 18px;
+  border-block: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.replica-trace [role='group'] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.replica-trace [role='group'] strong {
+  margin-right: auto;
+  font-size: 16px;
+}
+.replica-trace [role='group'] button {
+  padding: 7px 12px;
+  font-size: 14px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+}
+.replica-trace button:hover {
+  color: var(--tone);
+}
+.replica-trace [role='group'] [aria-pressed='true'] {
+  background: var(--tone);
+  border-color: transparent;
+  color: var(--paper);
+}
+.replica-trace .trace-line,
+.replica-trace .trace-labels {
+  display: grid;
+  grid-template-columns: 18% 1fr 14% 16%;
+  width: 100%;
+  gap: 0;
+  align-items: center;
+  text-align: center;
+}
+.replica-trace .trace-labels {
+  color: var(--soft);
+  font-size: 13px;
+  margin: 22px 0 6px;
+}
+.replica-trace .trace-line {
+  min-height: 62px;
+  padding-block: 6px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--ink);
+}
+.replica-trace .trace-line[aria-pressed='true'] {
+  box-shadow: inset 3px 0 var(--tone);
+  background: linear-gradient(90deg, var(--tint), transparent);
+  color: var(--tone);
+  font-weight: 650;
+}
+.trace-slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  font-size: 14px;
+}
+.trace-slots > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.trace-slots .starting {
+  color: #ffc477;
+}
+.trace-slots .ready {
+  color: var(--tone);
+}
+.trace-slots .empty {
+  color: var(--dim);
+}
+.replica-trace .trace-line svg {
+  fill: none;
+  width: 30px;
+}
+.replica-trace figcaption {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  line-height: 1.75;
+  font-size: 15px;
+  color: #c9d1dc;
+}
+.replica-trace figcaption strong {
+  color: var(--tone);
+  margin-right: 6px;
+}
+@container (max-width: 560px) {
+  .trace-slots > span {
+    flex-direction: column;
+    gap: 1px;
+    font-size: 12px;
+  }
+  .replica-trace .trace-line svg {
+    width: 24px;
+  }
+  .replica-trace .trace-line {
+    font-size: 13px;
+    grid-template-columns: 22% 1fr 12% 15%;
+  }
+  .replica-trace .trace-labels {
+    font-size: 12px;
+    grid-template-columns: 22% 1fr 12% 15%;
+  }
+  .replica-trace [role='group'] strong {
+    font-size: 14px;
+  }
+  .replica-trace [role='group'] button {
+    font-size: 13px;
+    padding: 7px 9px;
+  }
+}

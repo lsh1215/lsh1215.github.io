@@ -1,40 +1,77 @@
 ---
-title: Service는 어떤 Pod로 연결할까?
-description: IP가 바뀌어도 같은 주소로 접속하는 원리를 레이블과 EndpointSlice로 살펴봅니다.
+title: Pod가 바뀌어도 주문은 어떻게 도착할까?
+description: 주문 한 건을 보내고 도착한 Pod를 확인합니다. 받는 쪽 주소가 바뀌어도 주문 화면은 계속 orders:80으로 접속합니다.
 order: 2
 keywords: [쿠버네티스, Service, ClusterIP, DNS, Pod, readiness, 준비 상태, EndpointSlice, selector, targetPort, 네트워크]
 ---
-import { Service } from '@/visualizations/containers/Cluster.jsx';
+import ServiceScene from '@/visualizations/kubernetes/ServiceScene';
 import Prediction from '@/components/Prediction';
 
-## 주소를 고정하는 곳
+[서버 A가 멈춘 뒤](/kubernetes/pod-recovery/) 새로 생긴 P5가 주문을 받기 시작했습니다. 그런데 주문 화면을 만드는 개발자는 P5의 IP 주소를 모릅니다. 장바구니에서 주문 버튼을 누르면 예전부터 쓰던 `orders:80`으로 요청을 보낼 뿐입니다.
 
-주문 화면이 매번 웹 서버 Pod의 IP를 설정 파일에서 읽는다고 가정해 봅시다. Pod를 교체할 때마다 주문 화면도 바뀐 주소를 알아야 합니다. 두 Pod가 동시에 살아 있다면 어느 주소를 사용할지도 정해야 합니다.
+이번에는 서버 B의 P2와 P5만 남겨 놓고 한 건씩 보내 보겠습니다. **주문 1건 보내기**를 눌러 도착한 곳을 확인한 뒤 **P5 교체**를 누르고 다시 보내 보세요. 아래쪽에서 주소 하나가 바뀌는 동안 위쪽 주소는 그대로입니다.
 
-일반적인 **ClusterIP Service**를 만들면 클라이언트는 Service가 유지되는 동안 같은 가상 IP로 접근할 수 있습니다. 클러스터 DNS를 쓰는 같은 네임스페이스의 클라이언트라면 짧은 이름인 `web`으로 이 주소를 찾을 수도 있습니다.
+<ServiceScene client:load />
 
-예시에서 클라이언트는 `web:80`에 접속하고 웹 프로세스는 각 Pod의 8080번을 듣습니다. Service의 `port`는 80, 뒷단의 `targetPort`는 8080입니다. Docker에서 호스트의 포트를 공개했던 것과 달리 여기서는 클러스터 내부의 Service 주소를 사용합니다.
+## <span id="주소를-고정하는-곳" />주문 화면이 아는 주소
 
-## 후보를 좁히는 두 조건
+같은 네임스페이스에서 실행 중인 주문 화면 서버가 `http://orders/`에 접속합니다. 브라우저를 쓰는 고객의 컴퓨터가 아니라 클러스터 안의 프로그램이 이 이름으로 접속합니다.
 
-Service의 선택 조건을 `app=web`으로 둡니다. Pod A는 항상 조건을 만족하고 준비도 끝난 상태입니다. B의 준비 상태를 먼저 바꾼 뒤 레이블도 바꿔 보세요. 두 번 모두 후보는 A 하나인데 주소 목록에는 어떤 차이가 있을까요?
+먼저 클러스터 DNS에 `orders`의 주소를 물어봅니다. 일반적인 ClusterIP Service라면 그림의 두 Pod 주소 대신 Service의 가상 IP인 `10.96.0.10`을 알려 줍니다. 이 주소는 해당 Service가 존재하는 동안 유지됩니다.
 
-<Service client:load />
+그림에서 재생 막대를 가운데쯤으로 옮겨 보세요. 주문을 보내는 쪽은 `10.96.0.10:80`에 연결했는데, P5로 가는 선을 따라 내려가면 `10.1.0.5:8080`이라고 적혀 있습니다. IP도 다르고 포트도 다릅니다. 이 두 포트의 관계는 Service를 만들 때 정합니다.
 
-첫 번째 조건은 **소속**입니다. 선택자가 있는 Service의 경우 컨트롤러가 같은 네임스페이스에서 레이블이 일치하는 Pod를 찾아 EndpointSlice를 갱신합니다. 여기에는 실제로 연결할 주소와 포트, 각 엔드포인트의 상태가 들어갑니다.
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+spec:
+  selector:
+    app: orders
+  ports:
+    - port: 80
+      targetPort: 8080
+```
 
-두 번째 조건은 **준비 상태**입니다. B가 아직 시작 중이라면 주소는 기록돼 있어도 `ready`가 거짓일 수 있습니다. 반대로 B의 레이블이 `app=job`으로 바뀌면 이 Service에 해당하는 주소 목록에서 빠집니다.
+`port`는 클라이언트가 접속할 포트이고 `targetPort`는 주문 API가 Pod 안에서 요청을 기다리는 포트입니다. [도커에서 호스트 포트를 공개할 때](/docker/port-publishing/)도 두 번호를 따로 정했습니다. 여기서는 클러스터 내부에서 사용할 Service에 포트를 지정했습니다.
 
-## 주소가 바뀌는 순간
+이 설정에는 P2도 P5도 적혀 있지 않습니다. 쿠버네티스는 어디서 두 주소를 알아냈을까요?
 
-기존 B가 사라지고 C가 생기면 EndpointSlice에 기록되는 주소와 상태도 바뀝니다. 노드의 네트워크 구성 요소가 이 변경을 반영하면 같은 Service 주소로 들어온 새 연결을 C에도 보낼 수 있습니다. 이 작업은 여러 구성 요소를 거치므로 모든 곳에서 한순간에 끝나지는 않습니다.
+## <span id="후보를-좁히는-두-조건" />P2만 주문을 받는 두 가지 경우
 
-그림에 선이 두 개 보이는 경우도 한 TCP 연결을 두 곳으로 복사한다는 뜻은 아닙니다. 가능한 목적지가 둘이라는 뜻입니다. 이미 열려 있는 연결은 그대로 유지되거나 끊어질 수 있으며 새 Pod로 자동 이사하지 않습니다.
+그림을 초기화하고 P5의 **Ready**를 꺼 보세요. 주문을 보내면 P2가 받습니다. 이번에는 Ready를 다시 켜고 P5의 라벨을 **app=job**으로 바꿔 보세요. 이번에도 P2가 받습니다. 결과는 같지만 그림 아래쪽의 주소 목록에는 차이가 있습니다.
+
+### 주소가 남아 있을 때
+
+P5가 주문에 필요한 상품 목록을 내려받는 중이라고 합시다. 프로그램은 실행 중이고 `app=orders`라는 라벨도 그대로 붙어 있습니다. 다만 아직 주문을 받을 준비가 되지 않았습니다.
+
+쿠버네티스는 Service에 연결할 실제 주소와 포트, 각 주소의 상태를 **EndpointSlice**라는 객체에 기록합니다. 준비 검사를 통과하지 못한 P5는 이 목록에 남아 있습니다. 주소 옆에 `ready=false`가 표시되고 새 연결은 P2만 받습니다. 내려받기가 끝나 준비 검사를 통과하면 같은 IP로 다시 주문을 받을 수 있습니다.
+
+### 주소가 사라졌을 때
+
+이번엔 P5에 `app=job`이라는 라벨을 붙였습니다. Service에 적어 둔 `selector`는 같은 네임스페이스에서 `app=orders`인 Pod를 찾습니다. P5가 정상이어도 이 조건에 맞지 않으면 컨트롤러가 주소 목록에서 P5를 뺍니다. 준비 검사만 계속 성공한다고 돌아오지는 않습니다. 라벨을 원래대로 돌려야 합니다.
+
+> 그림에서는 라벨의 효과만 살펴보려고 두 Pod를 독립적으로 두었습니다. 실제로 ReplicaSet이 관리하는 Pod에서 ReplicaSet의 선택 조건에 쓰이는 라벨까지 바꾸면 복제본을 채울 Pod가 추가로 생길 수 있습니다.
+
+## <span id="주소가-바뀌는-순간" />P5를 P7으로 교체하면
+
+다시 초기화하고 P5를 교체해 보겠습니다. P5의 `10.1.0.5`가 사라지고 P7의 `10.1.0.7`이 나타납니다. 그림에서는 교체 후 새 Pod의 준비 검사와 네트워크 설정 갱신까지 마친 상태를 보여 줍니다.
+
+이 과정에서 주문 화면에 새 IP를 알려 줄 필요는 없습니다. 예를 들어 kube-proxy를 쓰는 클러스터에서는 각 노드의 kube-proxy가 Service와 EndpointSlice의 변경을 지켜보다가 전달 규칙을 갱신합니다. 주문 화면은 여전히 `10.96.0.10:80`에 접속하지만, 이제 새 연결을 `10.1.0.7:8080`으로도 보낼 수 있습니다.
+
+그래서 그림에서 주문이 이동하는 선은 EndpointSlice를 지나지 않습니다. **EndpointSlice는 전달 규칙을 만들 때 참고하는 주소록입니다.** 그림 위쪽의 Service 역시 주문을 하나씩 받아서 전달해 주는 웹 서버 한 대를 의미하지 않습니다.
+
+### 이미 보낸 주문은 어떻게 될까
+
+P5에 연결한 상태에서 주문을 보냈는데 응답을 받기 전에 P5가 사라졌다고 해 보겠습니다. 전달 규칙이 바뀌어도 이미 열린 TCP 연결이 P7에 이어지지는 않습니다. P5가 주문을 저장한 뒤 응답만 보내지 못했을 수도 있습니다. 이 경우에는 새 Pod를 띄우는 것만으로 주문이 처리됐는지 알 수 없습니다.
+
+그림에서는 한 주문마다 새 연결을 엽니다. 실제로는 같은 연결을 재사용해 여러 주문이 연달아 같은 Pod로 갈 수도 있습니다. 두 Pod가 준비된 상태라도 주문이 꼭 한 건씩 번갈아 도착한다고 기대할 수는 없습니다.
 
 <Prediction client:visible question="한 Pod 안에 web과 로그 수집기가 함께 있습니다. 수집기가 web의 8080번으로 접속할 때 localhost를 써도 될까요?" options={['가능하다','반드시 Service가 필요하다']} correct={0} reason="같은 Pod의 컨테이너는 네트워크 네임스페이스와 포트 공간을 공유합니다. web이 모든 인터페이스에서 듣는다면 localhost로 닿습니다." />
 
-[Docker에서 localhost를 비교한 예제](/docker/bridge/)와 결과가 달라진 이유는 두 컨테이너가 여기서는 네트워크 네임스페이스를 공유하기 때문입니다.
+[도커에서 두 컨테이너가 같은 localhost를 썼던 경우](/docker/bridge/)를 떠올려 보세요. 같은 Pod 안에 있는 컨테이너끼리는 네트워크 네임스페이스를 공유합니다. 반면 이 글의 주문 화면 서버는 별도의 Pod에 있으므로 `orders`라는 이름으로 접속했습니다.
 
 ### 더 읽기
 
-Kubernetes의 [Pod 네트워크](https://kubernetes.io/docs/concepts/workloads/pods/), [Service와 선택자](https://kubernetes.io/docs/concepts/services-networking/service/), [EndpointSlice 상태](https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/)를 참고했습니다.
+[Service와 선택자](https://kubernetes.io/docs/concepts/services-networking/service/) · [Service 이름과 DNS](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/) · [EndpointSlice의 상태](https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/) · [가상 IP와 전달 규칙](https://kubernetes.io/docs/concepts/services-networking/virtual-ips/) · [Pod의 네트워크](https://kubernetes.io/docs/concepts/workloads/pods/#pod-networking)

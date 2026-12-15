@@ -6,8 +6,9 @@ const {
   bridgeRoute,
   portRoute,
   replicas,
-  endpoints,
 } = require('../src/visualizations/containers/model.js');
+const { getOrdersState } = require('../src/visualizations/kubernetes/orders-model.ts');
+const { serviceState } = require('../src/visualizations/kubernetes/service-model.ts');
 
 test('chroot는 절대 경로와 ELF 로더 조회에 모두 영향을 준다', () => {
   assert.equal(resolvePath(0, 0, 0).path, '/etc/banner');
@@ -42,10 +43,52 @@ test('Pod 삭제, 복제본 생성, 준비 완료는 별도 사건이다', () =>
     assert.equal(replicas(desired, 3).ready, desired);
   }
 });
-test('Service 선택 조건과 준비 상태를 모두 만족해야 연결 후보가 된다', () => {
-  for (const label of [0, 1])
-    for (const ready of [0, 1])
-      assert.deepEqual(endpoints(label, ready), label && ready ? ['A', 'B'] : ['A']);
+test('주문 폭주와 노드 장애는 같은 부하에서도 복제본 목표가 다르다', () => {
+  const scenes = [0, 1, 2, 3, 4].map(getOrdersState);
+  assert.deepEqual(
+    scenes.map((s) => [s.needed, s.target, s.ready, s.deficit]),
+    [
+      [2, 2, 2, 0],
+      [4, 2, 2, 2],
+      [4, 4, 4, 0],
+      [4, 4, 2, 2],
+      [4, 4, 4, 0],
+    ],
+  );
+  for (const s of scenes) {
+    assert.equal(s.perPod * s.ready, s.rate);
+    assert.equal(
+      s.servers.every((server) => server.pods.length === 2),
+      true,
+    );
+  }
+});
+test('복구해도 A는 꺼져 있고 B와 C에 새 Pod가 생긴다', () => {
+  const ids = (i) =>
+    getOrdersState(i)
+      .servers.filter((s) => !s.down)
+      .flatMap((s) => s.pods)
+      .filter(Boolean);
+  assert.deepEqual(ids(2), ['P1', 'P3', 'P2', 'P4']);
+  assert.deepEqual(ids(3), ['P2', 'P4']);
+  assert.deepEqual(ids(4), ['P2', 'P5', 'P4', 'P6']);
+  assert.equal(getOrdersState(4).servers[0].down, true);
+  assert.deepEqual(ids(0), ['P1', 'P2']);
+});
+test('라벨이 일치해야 주소를 기록하고 준비된 Pod만 주문을 받는다', () => {
+  for (const replaced of [false, true]) {
+    for (const ready of [false, true]) {
+      for (const matches of [false, true]) {
+        const settings = { replaced, ready, matches };
+        const { addresses, pod, target } = serviceState(settings, 1);
+        assert.equal(pod, replaced ? 7 : 5);
+        assert.equal(addresses.length, matches ? 2 : 1);
+        if (matches) assert.deepEqual(addresses[1], { id: pod, ip: '10.1.0.' + pod, ready });
+        assert.equal(target, ready && matches ? pod : 2);
+        assert.equal(serviceState(settings, 2).target, 2);
+      }
+    }
+  }
 });
 
 test('루프백은 브리지를 쓰지 않고 db 이름은 공유 네트워크 안에서만 해석된다', () => {
