@@ -1,0 +1,217 @@
+.catalog {
+  margin: 30px 0 42px;
+}
+.catalog .lineup button,
+.directory .lineup button {
+  font-size: 14px;
+  color: var(--soft);
+  padding: 8px 0;
+}
+.catalog .lineup button:hover,
+.directory .lineup button:hover {
+  color: var(--mint);
+}
+#show-upcoming svg {
+  transform: rotate(90deg);
+}
+#show-upcoming[aria-expanded='true'] svg {
+  transform: rotate(-90deg);
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.topic-grid a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 24px 22px;
+  border: 1px solid #303640;
+  background:
+    radial-gradient(ellipse at 95% 15%, color-mix(in srgb, var(--topic) 11%, transparent), transparent 65%),
+    var(--surface);
+  transition: border-color 0.18s;
+}
+.topic-grid a:hover {
+  border-color: var(--topic);
+  color: var(--ink);
+}
+.topic-art {
+  position: absolute;
+  right: 4%;
+  top: 13px;
+  width: 32%;
+  max-width: 132px;
+  z-index: -1;
+  color: var(--topic);
+}
+.topic-grid small,
+.note-rows small {
+  color: var(--topic);
+  font-weight: 600;
+  font-size: 14px;
+}
+.topic-grid strong {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 6px 0 18px;
+  font-size: 24px;
+  letter-spacing: -0.035em;
+}
+.topic-grid strong svg {
+  color: var(--topic);
+}
+.topic-grid p,
+.note-rows p {
+  font-size: 15px;
+  color: var(--soft);
+  line-height: 1.55;
+}
+#upcoming {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  color: var(--soft);
+  font-size: 14px;
+  margin-top: 18px;
+}
+#upcoming small {
+  color: var(--dim);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+.filters button,
+#more-notes {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 16px;
+  border: 1px solid #343b47;
+  border-radius: 25px;
+  color: var(--soft);
+}
+.filters button[aria-pressed='true'] {
+  color: var(--paper);
+  background: var(--mint);
+  border-color: var(--mint);
+}
+.filters button:hover,
+#more-notes:hover {
+  border-color: var(--mint);
+}
+.note-rows li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.note-rows li:first-child {
+  border-top: 1px solid var(--line);
+}
+.note-rows a {
+  display: grid;
+  grid-template-columns: 145px 1fr;
+  align-items: baseline;
+  gap: 16px;
+  padding: 18px 0;
+  flex: 1;
+}
+.note-rows a:hover {
+  color: var(--topic);
+}
+.note-rows strong {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+.note-rows p {
+  margin-top: 3px;
+}
+.note-rows button:not([aria-pressed='true']) {
+  color: var(--dim);
+}
+#more-notes {
+  display: block;
+  margin: 24px auto 0;
+  padding: 9px 24px;
+}
+@media (max-width: 1000px) {
+  .topic-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .topic-grid a {
+    padding: 16px;
+  }
+  .topic-art {
+    width: 27%;
+    top: 10px;
+  }
+  .topic-grid strong {
+    font-size: 21px;
+  }
+  .topic-grid strong svg {
+    display: none;
+  }
+  .topic-grid p {
+    font-size: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .catalog {
+    margin: 22px 0 30px;
+  }
+  .topic-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .topic-grid a {
+    padding: 14px 92px 14px 16px;
+  }
+  .topic-grid small {
+    float: right;
+    margin-top: 5px;
+    font-size: 12px;
+  }
+  .topic-grid strong {
+    font-size: 19px;
+    line-height: 1.45;
+    margin: 0 0 4px;
+  }
+  .topic-art {
+    width: 68px;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .note-rows a {
+    grid-template-columns: 1fr;
+    gap: 3px;
+    padding: 14px 0;
+  }
+  .note-rows small {
+    font-size: 12px;
+  }
+  .note-rows p {
+    font-size: 14px;
+  }
+  .note-rows strong {
+    font-size: 17px;
+  }
+  .filters {
+    gap: 6px;
+  }
+  .filters button {
+    font-size: 13px;
+    padding: 6px 11px;
+  }
+  .catalog .lineup button {
+    font-size: 13px;
+  }
+}

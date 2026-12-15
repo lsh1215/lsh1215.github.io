@@ -9,7 +9,7 @@ const { notes, compact } = Astro.props;
   {notes.map(({id,data},i)=>(
     <li>
       <a href={url(id)}>
-        <Preview slug={id.split('/')[1]} />
+        <Preview slug={id.split('/')[1]} topic={id.split('/')[0]} />
         <div class="caption">
           {compact && <small>NOTE {String(i+1).padStart(2,'0')}</small>}
           <strong>{data.title}<Icon name="arrow"/></strong>

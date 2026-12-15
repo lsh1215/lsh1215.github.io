@@ -1,0 +1,40 @@
+---
+title: Pod가 사라지면 누가 다시 만들까?
+description: 컨테이너 재시작과 새 Pod 생성을 구분하고, 복제본 수와 준비 상태를 비교합니다.
+order: 1
+keywords: [쿠버네티스, 파드, ReplicaSet, Deployment, Desired State, reconciliation, 컨트롤러, 자동 복구, kubelet, 스케줄러]
+---
+import { Recovery } from '@/visualizations/containers/Cluster.jsx';
+import Prediction from '@/components/Prediction';
+
+## 무엇이 사라졌을까
+
+웹 서버를 두 개 운영합니다. 하나가 사라진 뒤 잠시 지나면 두 개가 다시 보입니다. 같은 서버가 살아난 걸까요? Kubernetes에서 이 질문에 답하려면 **컨테이너와 Pod 중 어느 것이 바뀌었는지**부터 봐야 합니다.
+
+Pod는 함께 배치되는 하나 이상의 컨테이너를 담습니다. Pod가 그대로 있고 그 안의 웹 프로세스만 종료됐다면 해당 노드의 kubelet이 재시작 정책에 따라 컨테이너를 다시 시작할 수 있습니다. 이때 Pod의 고유 식별자 UID는 유지됩니다.
+
+아래에서는 Pod B 자체를 삭제합니다. 두 Pod를 관리하는 Deployment의 목표 복제본 수는 2입니다. B가 사라진 직후 어떤 숫자는 바뀌고 어떤 숫자는 그대로일까요?
+
+<Recovery client:load />
+
+## 목표와 관찰값
+
+Deployment는 배포할 Pod의 명세와 복제본 수를 선언합니다. 여기서는 새 버전을 배포하는 중이 아니므로 하나의 **ReplicaSet**이 해당 버전의 Pod를 관리합니다. ReplicaSet 컨트롤러는 자신이 관리할 Pod를 관찰하고 목표와 비교합니다.
+
+목표가 두 개이고 하나만 남았다면 하나가 부족합니다. 목표를 세 개로 높이면 두 개가 부족합니다. 컨트롤러가 생성 요청을 보낼 때 필요한 것은 현재 차이입니다. 예전 Pod가 왜 사라졌는지 먼저 밝혀야 하는 것은 아닙니다.
+
+이렇게 관찰과 조정을 반복하는 방식을 **조정 루프**라고 부릅니다. 직접 만든 단독 Pod라면 삭제한 뒤 복제본 수를 맞출 ReplicaSet이 없습니다. 같은 삭제 동작도 관리 주체에 따라 결과가 달라집니다.
+
+## 생성과 준비 사이
+
+새 Pod 객체를 만들면 스케줄러가 실행할 노드를 고르고, 해당 노드의 kubelet이 컨테이너를 시작하도록 합니다. 대체 Pod에는 새 UID가 부여됩니다. 이전과 다른 노드에서 실행될 수 있고 IP도 달라질 수 있습니다.
+
+그림에서 ‘부족한 Pod 생성’을 누른 직후를 보세요. Pod 수는 목표에 도달했지만 아직 요청을 받을 준비가 된 Pod는 하나뿐입니다. 예를 들어 새 서버가 검색 사전을 읽고 있고 준비 검사가 실패하고 있을 수 있습니다.
+
+<Prediction client:visible question="목표 2개, 현재 2개, Ready 1개입니다. 준비 검사 한 번이 실패하면 ReplicaSet이 즉시 세 번째 Pod를 만들까요?" options={['하나 더 만든다','현재 개수는 이미 2개다']} correct={1} reason="이 예시에서는 두 Pod 모두 실행 중입니다. 준비 상태만 변해도 일반 Service의 연결 후보는 달라지지만 복제본 수는 줄지 않습니다." />
+
+다음 글에서는 이 짧은 시간 동안 새 연결이 어떤 Pod로 가야 하는지 살펴봅니다.
+
+### 더 읽기
+
+Kubernetes의 [Pod 수명 주기](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/), [Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/), [ReplicaSet](https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/)에 설명된 역할을 한 번의 Pod 교체에 맞춰 구성했습니다.

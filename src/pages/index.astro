@@ -1,34 +1,18 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import NoteList from '../components/NoteList.astro';
+import Library from '../components/Library.astro';
 import Layers from '../components/Layers.astro';
-import Icon from '../components/Icon.astro';
-import {library,url} from '../library';
-const {topics,lessons}=await library();
 ---
-<Layout title="백엔드 학습 노트" description="자료구조와 시스템의 동작을 직접 조작하며 배우는 한국어 학습 노트">
+<Layout title="백엔드 학습 노트" description="자료구조, Docker, Kubernetes의 동작 원리를 그림으로 배우는 한국어 학습 사이트">
   <div class="welcome">
     <div>
       <div class="overline">INTERACTIVE LEARNING</div>
       <h1>백엔드 학습 노트<span>.</span></h1>
-      <p>직접 조작하며 데이터가 저장되고 검색되는 원리를 익혀보세요.</p>
+      <p>그림을 움직이며 데이터와 시스템의 동작 원리를 살펴보세요.</p>
     </div>
     <Layers/>
   </div>
-  {topics.filter(t=>lessons(t.id).length).map(t=>
-    <section class="shelf">
-      <div class="lineup">
-        <h2><Icon name="layers" size={24}/>{t.data.title} <span>{lessons(t.id).length}</span></h2>
-        <a href={url(t.id)}>전체 목차 <Icon name="next" size={15}/></a>
-      </div>
-      <NoteList notes={lessons(t.id)}/>
-    </section>
-  )}
-  <section id="topics" class="shelf">
-    <div class="lineup"><h2>전체 주제 <span>{topics.length}</span></h2></div>
-    <ul>{topics.map(t=><li><a href={url(t.id)}><strong>{t.data.title}</strong>
-      <small>{lessons(t.id).length?lessons(t.id).length+'개 노트':'준비 중'}</small><Icon name="next" size={15}/></a></li>)}</ul>
-  </section>
+  <Library/>
   <script is:inline>
     // 이전 블로그에서 등록한 서비스 워커와 캐시를 운영 도메인에서 정리한다.
     if (location.hostname === 'lsh1215.github.io') {

@@ -1,8 +1,8 @@
 ---
-interface Props { slug:string }
-const {slug} = Astro.props;
+interface Props { slug:string; topic:string }
+const {slug,topic} = Astro.props;
 ---
-<div class="preview" data-slug={slug}>
+<div class="preview" data-slug={topic==='data-structure'?slug:topic}>
 <svg viewBox="0 0 280 128" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round">
  {slug==='rdb' ? <>
    <path d="M116 45v13H52q-6 0-6 6v17M164 45v13h64q6 0 6 6v17M140 45v36M78 95h30m64 0h30"/>
@@ -40,6 +40,18 @@ const {slug} = Astro.props;
      {[0,1,2,3,4].map(j=><rect y={j*15} width="30" height="12" rx="2" fill="currentColor" fill-opacity={i===2||i===3 ? .3 : .05}/>)}
      {i%2===0 && <><text x="15" y="-11">{[10,30,50][i/2]}</text><path d="M15-5v5"/></>}<text x="15" y="88">{[10,15,30,35,50,60][i]}</text>
    </g>)}
+ </> : slug==='chroot' ? <>
+   <path d="M140 24V52H71V82M140 52H209V82"/>
+   {['/','/etc','/srv/box'].map((v,i)=><g transform={`translate(${[140,71,209][i]} ${i?94:24})`}><rect x="-44" y="-15" width="88" height="30" fill="currentColor" fill-opacity={i===2?.32:.08} rx="6"/><text>{v}</text></g>)}
+ </> : slug==='overlayfs' ? <>
+   {[2,1,0].map(i=><path transform={`translate(140 ${36+26*i})`} d="M-82 0 0-30 82 0 0 30Z" fill="currentColor" fill-opacity={i?.1:.3}/>)}
+ </> : slug==='bridge'||slug==='port-publishing' ? <>
+   <path d="M76 46v44h128V46"/><rect x="92" y="77" width="96" height="26" rx="6" fill="#172736"/>
+   <text x="140" y="90">{slug==='bridge'?'bridge':'NAT'}</text>
+   {(slug==='bridge'?['web','db']:['8080','80']).map((v,i)=><g transform={`translate(${76+128*i} 31)`}><rect x="-40" y="-15" width="80" height="30" rx="6" fill="currentColor" fill-opacity=".12"/><text>{v}</text></g>)}
+ </> : topic==='kubernetes' ? <>
+   <path d="M140 44v20H54V80M140 64v16m0-16h86v16"/><rect x="79" y="14" width="122" height="30" rx="6"/><text x="140" y="29">{slug==='service'?'Service':'ReplicaSet'}</text>
+   {['A','B','C'].map((v,i)=><g transform={`translate(${54+86*i} 96)`} opacity={i===1?.45:1}><rect x="-32" y="-16" width="64" height="32" rx="6" fill="currentColor" fill-opacity=".12"/><text>Pod {v}</text></g>)}
  </> : <>
    <rect x="90" y="20" width="100" height="88" rx="9" fill="currentColor" fill-opacity=".1"/>
    <path d="M108 42h64M108 62h64M108 82h38"/>

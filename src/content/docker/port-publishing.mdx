@@ -1,0 +1,40 @@
+---
+title: 포트 공개와 NAT의 두 방향
+description: 8080으로 들어오는 연결과 컨테이너가 외부로 여는 연결을 비교합니다.
+order: 4
+keywords: [네트워크, 포트 포워딩, NAT, DNAT, SNAT, 마스커레이드, masquerade, EXPOSE, publish]
+---
+import { Ports } from '@/visualizations/containers/Network.jsx';
+import Prediction from '@/components/Prediction';
+
+## 8080과 80
+
+web은 컨테이너 안에서 TCP 80번을 듣고 있습니다. 같은 브리지의 다른 컨테이너는 `web:80`에 접속할 수 있습니다. 그런데 노트북 밖에서 호스트 주소로 들어올 때는 `8080`을 입력합니다. 이 두 번호가 만나는 곳은 어디일까요?
+
+Docker의 `-p 8080:80`에서 앞 숫자는 **호스트가 공개하는 포트**이고 뒤 숫자는 **컨테이너의 수신 포트**입니다. 호스트 주소를 따로 지정하지 않으면 기본적으로 모든 호스트 인터페이스에 공개될 수 있습니다. 그림에서는 외부에서 접근 가능한 주소 하나만 표시했습니다.
+
+<Ports client:load />
+
+## 목적지 변환
+
+기본 NAT 모드에서 외부 클라이언트가 보낸 패킷의 목적지는 처음에 `192.0.2.10:8080`입니다. 호스트가 일치하는 전달 규칙을 적용하면 목적지가 `172.20.0.3:80`으로 바뀝니다. 이처럼 도착할 주소를 바꾸는 처리를 **DNAT**라고 합니다.
+
+그림에서 요청 포트만 80으로 바꿔 보세요. 컨테이너 안의 웹 서버가 듣는 번호와 같아도 호스트 쪽 공개 규칙에는 맞지 않습니다. 반대로 호스트의 8080번까지는 맞았어도 web이 자기 루프백에서만 수신한다면 컨테이너 IP로 온 요청을 받을 수 없습니다.
+
+## 출발지 변환
+
+이번에는 web이 외부 서버에서 데이터를 받으려고 먼저 연결합니다. 그림에서 연결을 시작하는 쪽을 바꾸고 포트 공개를 끄세요. 외부 서버가 보는 출발지 주소는 그대로입니다.
+
+브리지의 기본 **마스커레이드** 설정에서는 호스트를 떠나는 패킷의 사설 출발지 주소를 호스트의 송신 인터페이스 주소로 바꿉니다. 커널은 연결 정보를 추적해 되돌아온 응답을 원래 연결에 전달합니다. 이 응답을 위해 외부에서 시작하는 새 연결용 포트를 열 필요는 없습니다.
+
+<Prediction client:visible question="이미지에 EXPOSE 80만 기록하고 실행 시 포트를 공개하지 않았습니다. 호스트 8080번이 web으로 연결될까요?" options={['연결된다','전달 규칙이 없다']} correct={1} reason="EXPOSE는 이미지가 사용할 포트를 설명합니다. 특정 호스트 포트를 연결하려면 실행할 때 매핑을 지정합니다." />
+
+## 접속 범위
+
+로컬 개발 중 호스트에서만 접속할 용도라면 `-p 127.0.0.1:8080:80`처럼 바인딩할 주소를 명시할 수 있습니다. Docker 문서는 28.0.0 이전 버전의 동일 L2 네트워크 관련 예외도 설명합니다. 실제 외부 접근 가능 여부는 라우팅과 방화벽 구성도 함께 확인해야 합니다.
+
+한 컨테이너의 포트는 이렇게 고를 수 있습니다. 그렇다면 컨테이너가 여러 개이고 교체할 때마다 주소도 달라지면 어떻게 할까요? [Kubernetes의 Pod 교체](/kubernetes/pod-recovery/)에서 이어집니다.
+
+### 더 읽기
+
+44BITS의 [Docker 입문과 서버 배포](https://www.44bits.io/posts/easy-deploy-with-docker/)와 [브리지와 NAT 구성 실습](https://www.44bits.io/posts/container-network-2-ip-command-and-network-namespace/)에서 다룬 두 방향을 비교했습니다. 세부 동작은 Docker의 [포트 공개](https://docs.docker.com/engine/network/port-publishing/), [브리지 드라이버](https://docs.docker.com/engine/network/drivers/bridge/), [EXPOSE](https://docs.docker.com/reference/dockerfile/#expose)를 참고했습니다.

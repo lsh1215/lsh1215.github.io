@@ -1,0 +1,99 @@
+---
+import { library, url } from '../library';
+import TopicArt from './TopicArt.astro';
+import Icon from './Icon.astro';
+import '../styles/library.css';
+const {topics,lessons}=await library();
+const groups=topics.map(t=>({key:t.id.split('/')[0],title:t.data.title,summary:t.data.description,notes:lessons(t.id),href:url(t.id)}));
+const live=groups.filter(g=>g.notes.length);
+const upcoming=groups.filter(g=>!g.notes.length);
+const entries=live.flatMap(group=>group.notes.map((note,rank)=>({group,note,rank}))).sort((a,b)=>a.rank-b.rank);
+---
+<section id="topics" class="catalog">
+  <div class="lineup">
+    <h2>학습 주제 <span>{live.length}</span></h2>
+    {upcoming.length>0&&<button id="show-upcoming" hidden aria-expanded="false" aria-controls="upcoming">준비 중인 주제 {upcoming.length} <Icon name="next" size={15}/></button>}
+  </div>
+  <div class="topic-grid">
+    {live.map(g=>
+      <a href={g.href} data-topic={g.key}>
+        <TopicArt topic={g.key}/>
+        <small>{g.notes.length}개 노트</small>
+        <strong>{g.title}<Icon name="arrow" size={18}/></strong>
+        <p>{g.summary}</p>
+      </a>)}
+  </div>
+  {upcoming.length>0&&<div id="upcoming"><small>준비 중</small>{upcoming.map(g=><a href={g.href}>{g.title}</a>)}</div>}
+</section>
+<section class="directory" aria-labelledby="directory-title">
+  <div class="lineup">
+    <h2 id="directory-title">학습 노트 <span aria-live="polite">{entries.length}</span></h2>
+    <button data-open="search"><Icon name="search" size={17}/>검색</button>
+  </div>
+  <div class="filters" role="group" aria-label="주제별 노트 필터" hidden>
+    <button data-filter="" aria-pressed="true">전체</button>
+    {live.map(g=><button data-filter={g.key} aria-pressed="false">{g.title}</button>)}
+  </div>
+  <ul class="note-rows">
+    {entries.map(({group,note})=><li data-topic={group.key}>
+      <a href={url(note.id)}>
+        <small>{group.title}</small>
+        <div><strong>{note.data.title}</strong><p>{note.data.description}</p></div>
+      </a>
+      <button data-save={note.id} aria-label={note.data.title+' 북마크'}><Icon name="bookmark"/></button>
+    </li>)}
+  </ul>
+  <button id="more-notes" hidden>더 보기</button>
+</section>
+<script>
+  const toggle=document.querySelector<HTMLButtonElement>('#show-upcoming');
+  const upcoming=document.querySelector<HTMLElement>('#upcoming');
+  if(toggle&&upcoming){
+    toggle.hidden=false;
+    upcoming.hidden=true;
+    toggle.onclick=()=>{
+      upcoming.hidden=!upcoming.hidden;
+      toggle.setAttribute('aria-expanded',String(!upcoming.hidden));
+    };
+  }
+  const filters=document.querySelector<HTMLElement>('.filters')!;
+  const buttons=filters.querySelectorAll<HTMLButtonElement>('button');
+  const rows=[...document.querySelectorAll<HTMLElement>('.note-rows li')];
+  const more=document.querySelector<HTMLButtonElement>('#more-notes')!;
+  const count=document.querySelector('#directory-title span')!;
+  const pageSize=6;
+  let limit=history.state?.noteLimit??pageSize;
+  function render(){
+    const topic=new URL(location.href).searchParams.get('topic');
+    const selected=[...buttons].find(b=>b.dataset.filter===topic)??buttons[0];
+    for(const b of buttons)b.setAttribute('aria-pressed',String(b===selected));
+    let total=0;
+    for(const item of rows){
+      const match=!selected.dataset.filter||item.dataset.topic===selected.dataset.filter;
+      item.hidden=!match||total>=limit;
+      if(match)total++;
+    }
+    count.textContent=String(total);
+    more.hidden=total<=limit;
+    more.textContent='노트 더 보기 ('+Math.min(limit,total)+' / '+total+')';
+  }
+  filters.hidden=false;
+  for(const b of buttons)b.onclick=()=>{
+    const u=new URL(location.href);
+    if(b.dataset.filter)u.searchParams.set('topic',b.dataset.filter);
+    else u.searchParams.delete('topic');
+    u.hash='directory-title';
+    history.replaceState({noteLimit:pageSize},'',u);
+    limit=pageSize;
+    render();
+  };
+  more.onclick=()=>{
+    const topic=filters.querySelector<HTMLElement>('[aria-pressed=true]')?.dataset.filter;
+    const hidden=rows.find(r=>r.hidden&&(!topic||r.dataset.topic===topic));
+    limit+=pageSize;
+    history.replaceState({noteLimit:limit},'');
+    render();
+    hidden?.querySelector('a')?.focus({preventScroll:true});
+  };
+  render();
+</script>

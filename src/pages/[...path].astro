@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import type { InferGetStaticPropsType } from 'astro';
+import '../visualizations/lab.css';
 import Layout from '../layouts/Layout.astro';
 import NoteList from '../components/NoteList.astro';
 import VisualLesson from '../components/VisualLesson.astro';
@@ -19,6 +20,8 @@ export async function getStaticPaths() {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const {note,index,items}=Astro.props;
 const {figure}=note.data;
+const topic=index.id.split('/')[0];
+const article=note.id!==index.id && !figure;
 const isTopic=note.id===index.id;
 const pos=items.findIndex(n=>n.id===note.id);
 const { Content, headings } = await render(note);
@@ -34,7 +37,7 @@ const { Content, headings } = await render(note);
       <button data-save={note.id} aria-label="노트 북마크"><Icon name="bookmark" size={20}/></button>
     </div>}
   </nav>
-  {!figure && <div class="chapter">
+  {!figure && <div class:list={["chapter",{"article-heading":article}]}>
     <div class="lineup">
       <h1>{note.data.title}</h1>
       {!isTopic && <button data-save={note.id} aria-label="노트 북마크"><Icon name="bookmark" size={23}/></button>}
@@ -47,8 +50,8 @@ const { Content, headings } = await render(note);
       <div class="nothing"><Icon name="layers" size={36}/><p>아직 등록된 학습 노트가 없습니다.</p><a href="/#topics">다른 주제 보기</a></div>}
   </> : <>
     <VisualLesson name={figure} title={note.data.title}>
-      {headings.length>0 && <nav class="outline" aria-label="본문 목차">{headings.filter(h=>h.depth===2).map(h=><a href={'#'+h.slug}>{h.text}</a>)}</nav>}
-      <article class="reading" data-slug={note.id.split("/")[1]}><Content /></article>
+      {headings.length>0 && <nav class:list={["outline",{"article-outline":article}]} aria-label="본문 목차">{headings.filter(h=>h.depth===2).map(h=><a href={'#'+h.slug}>{h.text}</a>)}</nav>}
+      <article class:list={["reading",{"article-body":article}]} data-slug={figure??topic}><Content /></article>
     </VisualLesson>
     <nav class="siblings" aria-label="노트 이동">
       {[items[pos-1], index, items[pos+1]].map((n,i)=>n?
@@ -62,6 +65,12 @@ const { Content, headings } = await render(note);
   function markSection(){
     if (!links[0]?.getClientRects().length) return;
     const current=links.filter(a=>(document.getElementById(decodeURIComponent(a.hash.slice(1)))?.getBoundingClientRect().top??Infinity)<180).pop()??links[0];
+    const bar=current.parentElement!;
+    if (bar.classList.contains('article-outline') && !current.hasAttribute('aria-current')) {
+      const {left,right}=current.getBoundingClientRect();
+      const bounds=bar.getBoundingClientRect();
+      if (left<bounds.left || right>bounds.right) bar.scrollLeft+=left-bounds.left-12;
+    }
     for(const link of links){
       if(link===current)link.setAttribute('aria-current','location');
       else link.removeAttribute('aria-current');
@@ -73,6 +82,13 @@ const { Content, headings } = await render(note);
 </script>
 
 <style is:global>
+  .outline.article-outline{flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;scrollbar-width:thin}
+  .article-heading h1{font-size:clamp(26px,3.25vw,40px);text-wrap:balance}
+  .article-heading button{flex-shrink:0}
+  .article-body{max-width:960px;margin:0 auto}
+  .reading.article-body > :is(p,h2,h3,blockquote,ul,.predict){max-width:760px;margin-inline:auto}
+  .reading.article-body > h2{font-size:clamp(22px,2.5vw,28px)}
+  .article-body > p a{text-underline-offset:4px;text-decoration:underline}
   .with-figure {margin:16px 0 14px}
   .modes {margin-left:auto;display:flex;align-items:center;gap:14px}
   .modes a {display:flex;align-items:center;gap:6px;font-weight:600;color:var(--soft)}

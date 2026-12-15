@@ -1,0 +1,33 @@
+---
+interface Props { topic:string }
+const {topic}=Astro.props;
+---
+<svg class="topic-art" viewBox="0 0 154 112" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true">
+  {topic==='data-structure' ? <>
+    <path d="M77 36v41m-51 0V62q0-7 7-7h88q7 0 7 7v15" opacity=".8"/>
+    {[[77,24],[26,88],[77,88],[128,88]].map(([x,y],i)=>
+      <g transform={`translate(${x} ${y})`}>
+        <rect x="-20" y="-12" width="40" height="24" rx="6" fill="currentColor" fill-opacity={i===0?.26:.09}/>
+        <path d="M0-12v24" opacity=".5"/>
+        <circle cx="-10" r="3" fill="currentColor"/><circle cx="10" r="3" fill="currentColor" opacity=".5"/>
+      </g>
+    )}
+    <path d="M46 88h11m40 0h11"/>
+  </> : topic==='docker' ? <>
+    {[2,1,0].map(i=><g transform={`translate(77 ${29+i*22})`}>
+      <path d="M-61 0v9L0 35l61-26V0L0 25Z" fill="currentColor" fill-opacity=".14"/>
+      <path d="M-61 0 0-25 61 0 0 25Z" fill="#19283a"/>
+      <path d="M-61 0 0-25 61 0 0 25Z" fill="currentColor" fill-opacity={i===0?.34:.12}/>
+      <path d="M0 25v10m-47-23 6 2.5m4 2 6 2.5"/>
+      {i===0&&<path d="M-30-12 30 12M-30 12 30-12" />}
+    </g>)}
+  </> : <>
+    <path d="M77 23 27 78h100L77 23Z" stroke-dasharray="4 4" opacity=".65"/>
+    <path d="M27 78 77 58l50 20M77 58V23"/>
+    {[[77,23],[27,78],[127,78]].map(([x,y])=><g transform={`translate(${x} ${y})`}>
+      <path d="M0-21 19-10V10L0 21-19 10v-20Z" fill="#272339"/>
+      <path d="M0-11 10-5V6L0 12-10 6V-5Z M-10-5 0 1 10-5M0 1v11" fill="currentColor" fill-opacity=".2"/>
+    </g>)}
+    <circle cx="77" cy="58" r="5" fill="currentColor"/>
+  </>}
+</svg>

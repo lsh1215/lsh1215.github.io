@@ -94,8 +94,7 @@ main {
 .lineup a,
 .crumb,
 .cards strong,
-.foot,
-#topics a {
+.foot {
   display: flex;
   align-items: center;
 }
@@ -153,7 +152,7 @@ kbd {
   display: flex;
   align-items: center;
   position: relative;
-  min-height: 274px;
+  min-height: 222px;
   padding: 40px 0;
   border-bottom: 1px solid var(--line);
 }
@@ -202,7 +201,7 @@ h1 {
   position: absolute;
   right: 0;
   width: 46%;
-  max-height: 265px;
+  max-height: 222px;
   background: radial-gradient(closest-side, #20595250, transparent);
 }
 .shelf {
@@ -235,8 +234,7 @@ h1 {
 .lineup a:hover {
   color: var(--mint);
 }
-.cards,
-#topics ul {
+.cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
@@ -317,18 +315,6 @@ h1 {
   color: var(--soft);
   font-size: 15px;
   margin-top: 6px;
-}
-#topics ul {
-  gap: 0 32px;
-}
-#topics a {
-  padding: 18px 0;
-  gap: 12px;
-  border-top: 1px solid var(--line);
-}
-#topics small {
-  margin-left: auto;
-  color: var(--dim);
 }
 .foot {
   padding: 26px 0;
@@ -465,8 +451,7 @@ dialog input {
   color: var(--mint);
 }
 @media (max-width: 950px) {
-  .cards:not(.compact),
-  #topics ul {
+  .cards:not(.compact) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .welcome p {
@@ -551,14 +536,11 @@ dialog input {
   }
 }
 @media (max-width: 600px) {
-  .cards:not(.compact),
-  #topics ul {
+  .cards:not(.compact) {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-  #topics ul {
-    gap: 0;
-  }
+
   .welcome {
     padding: 34px 0 24px;
     min-height: 0;
@@ -594,3 +576,7 @@ dialog input {
     gap: 6px;
   }
 }
+
+[data-topic]{--topic:var(--mint)}
+[data-topic=docker],[data-slug=docker]{--topic:#7dc6ff;--tone:#7dc6ff}
+[data-topic=kubernetes],[data-slug=kubernetes]{--topic:#b9a2ff;--tone:#b9a2ff}
