@@ -1,11 +1,9 @@
 ---
-import {library,url,type Note} from '../library';
+import {url,type Note} from '../library';
 import Icon from './Icon.astro';
 import Preview from './Preview.astro';
-interface Props { notes: Note[]; numbered?:boolean }
-const { notes, numbered } = Astro.props;
-const {topics}=await library();
-const titles=new Map(topics.map(t=>[t.id.split('/')[0], t.data.title]));
+interface Props { notes: Note[] }
+const { notes } = Astro.props;
 ---
 <ul class="cards">
   {notes.map(({id,data},i)=>{
@@ -16,7 +14,7 @@ const titles=new Map(topics.map(t=>[t.id.split('/')[0], t.data.title]));
         <div class="caption">
           <strong>{data.title}</strong>
           <p>{data.description}</p>
-          <small>{numbered ? 'NOTE '+String(i+1).padStart(2,'0') : titles.get(topic)}<Icon name="arrow" size={17}/></small>
+          <small>NOTE {String(i+1).padStart(2,'0')}<Icon name="arrow" size={17}/></small>
         </div>
       </a>
       <button data-save={id} aria-label={data.title+' 북마크'}><Icon name="bookmark" size={18}/></button>

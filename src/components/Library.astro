@@ -5,100 +5,81 @@ import Icon from './Icon.astro';
 import '../styles/library.css';
 
 const { topics, lessons } = await library();
-const groups = topics.map(t => ({
-  key: t.id.split('/')[0], title: t.data.title, summary: t.data.description,
-  notes: lessons(t.id), href: url(t.id)
+const groups = topics.map(({ id, data }) => ({
+  key: id.split('/')[0],
+  title: data.title,
+  summary: data.description,
+  notes: lessons(id),
+  href: url(id),
 }));
-const live = groups.filter(g => g.notes.length);
-const upcoming = groups.filter(g => !g.notes.length);
-const entries = live.flatMap(g => g.notes.map((note, rank) => ({ note, rank })))
-  .sort((a, b) => a.rank - b.rank).map(({ note }) => note);
-const picks = [
-  { id: 'data-structure/bloom-filter', icon: 'bits', title: '블룸 필터의 거짓 양성',
-    text: '두 상품의 해시가 겹치면 등록하지 않은 ID도 필터를 통과할 수 있습니다.' },
-  { id: 'docker/overlayfs', icon: 'layers', title: 'OverlayFS의 첫 쓰기',
-    text: '파일을 처음 수정할 때 컨테이너의 쓰기 레이어에 사본이 생깁니다.' },
-  { id: 'kubernetes/service', icon: 'cube', title: 'Service의 Pod 선택',
-    text: '주문이 전달되는 동안 Pod를 교체하면 새 연결의 목적지가 바뀝니다.' },
-] as const;
-const featured = picks.flatMap(p => entries.filter(n => n.id === p.id));
-const gallery = [...featured, ...entries.filter(n => !featured.includes(n))];
+const live = groups.filter((group) => group.notes.length);
+const upcoming = groups.filter((group) => !group.notes.length);
+const total = live.reduce((count, group) => count + group.notes.length, 0);
+const icons: Record<string, 'layers' | 'stream' | 'cube' | 'cluster'> = {
+  'data-structure': 'layers',
+  kafka: 'stream',
+  docker: 'cube',
+  kubernetes: 'cluster',
+};
 ---
-<section class="quick-start" aria-label="추천 실습">
-  {picks.filter(p=>featured.some(n=>n.id===p.id)).map(p=>
-    <a href={url(p.id)+"#figure"}>
-      <span><Icon name={p.icon} size={22}/></span>
-      <div><strong>{p.title}<Icon name="arrow" size={16}/></strong><p>{p.text}</p></div>
-    </a>)}
-</section>
-<section class="directory" id="directory-title" aria-label="노트 갤러리">
-  <div class="filters" role="group" aria-label="주제별 노트 필터" hidden>
-    <button data-filter="" aria-pressed="true">전체 <span>{entries.length}</span></button>
-    {live.map(g=><button data-filter={g.key} aria-pressed="false">{g.title} <span>{g.notes.length}</span></button>)}
+<section class="directory" id="directory-title" aria-label="주제별 노트">
+  <div id="topics">
+    <div class="filters" role="group" aria-label="주제별 노트 필터" hidden>
+      <button type="button" data-filter="" aria-pressed="true">
+        <Icon name="grid" size={18}/>전체 <span>{total}</span>
+      </button>
+      {live.map(({key, title, notes}) => (
+        <button type="button" data-filter={key} aria-pressed="false">
+          <Icon name={icons[key] ?? 'list'} size={18}/>{title} <span>{notes.length}</span>
+        </button>
+      ))}
+    </div>
   </div>
-  <NoteList notes={gallery}/>
-  <button id="more-notes" hidden></button>
-</section>
-<section id="topics" class="catalog">
-  <div class="lineup">
-    <h2>전체 주제</h2>
-    {upcoming.length>0&&<button id="show-upcoming" hidden aria-expanded="false" aria-controls="upcoming">준비 중인 주제 {upcoming.length} <Icon name="next" size={15}/></button>}
-  </div>
-  <div class="topic-grid">
-    {live.map(g=><a href={g.href}>
-      <strong>{g.title}<Icon name="arrow" size={17}/></strong>
-      <p>{g.summary}</p><small>노트 {g.notes.length}개</small>
-    </a>)}
-  </div>
-  {upcoming.length>0&&<div id="upcoming"><small>준비 중</small>{upcoming.map(g=><a href={g.href}>{g.title}</a>)}</div>}
+  {live.map(({key, title, summary, notes, href}) => (
+    <section class="topic-section" data-group={key} aria-labelledby={`topic-${key}`}>
+      <header>
+        <h2 id={`topic-${key}`}>{title}</h2>
+        <p>{summary}</p>
+        <a href={href} aria-label={`${title} 주제 페이지`}>주제 보기 <Icon name="arrow" size={16}/></a>
+      </header>
+      <NoteList notes={notes}/>
+    </section>
+  ))}
+  {upcoming.length > 0 && (
+    <details class="upcoming">
+      <summary>준비 중인 주제 {upcoming.length}<Icon name="next" size={16}/></summary>
+      <div>{upcoming.map(({href, title}) => <a href={href}>{title}</a>)}</div>
+    </details>
+  )}
 </section>
 <script>
-  const toggle = document.querySelector<HTMLButtonElement>('#show-upcoming');
-  const upcoming = document.querySelector<HTMLElement>('#upcoming');
-  if(toggle && upcoming){
-    toggle.hidden=false;
-    upcoming.hidden=true;
-    toggle.onclick=()=>{
-      upcoming.hidden=!upcoming.hidden;
-      toggle.setAttribute('aria-expanded',String(!upcoming.hidden));
+  const filters = document.querySelector<HTMLElement>('.filters')!;
+  const buttons = [...filters.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const sections = document.querySelectorAll<HTMLElement>('.topic-section');
+  const upcoming = document.querySelector<HTMLElement>('.upcoming');
+
+  function render() {
+    const topic = new URL(location.href).searchParams.get('topic');
+    const selected = buttons.find((button) => button.dataset.filter === topic) ?? buttons[0];
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button === selected));
+    for (const section of sections) {
+      section.hidden = !!selected.dataset.filter && section.dataset.group !== selected.dataset.filter;
+    }
+    if (upcoming) upcoming.hidden = !!selected.dataset.filter;
+  }
+
+  for (const button of buttons) {
+    button.onclick = () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      const url = new URL(location.href);
+      if (button.dataset.filter) url.searchParams.set('topic', button.dataset.filter);
+      else url.searchParams.delete('topic');
+      url.hash = 'topics';
+      history.pushState(null, '', url);
+      render();
     };
   }
-  const filters=document.querySelector<HTMLElement>('.filters')!;
-  const buttons=filters.querySelectorAll<HTMLButtonElement>('button');
-  const rows=[...document.querySelectorAll<HTMLElement>('.directory .cards li')];
-  const more=document.querySelector<HTMLButtonElement>('#more-notes')!;
-  const pageSize=9;
-  let limit=history.state?.noteLimit??pageSize;
-  function render(){
-    const topic=new URL(location.href).searchParams.get('topic');
-    const selected=[...buttons].find(b=>b.dataset.filter===topic)??buttons[0];
-    for(const b of buttons)b.setAttribute('aria-pressed',String(b===selected));
-    let total=0;
-    for(const item of rows){
-      const match=!selected.dataset.filter||item.dataset.topic===selected.dataset.filter;
-      item.hidden=!match||total>=limit;
-      if(match)total++;
-    }
-    more.hidden=total<=limit;
-    more.textContent='노트 더 보기 ('+Math.min(limit,total)+' / '+total+')';
-  }
-  filters.hidden=false;
-  for(const b of buttons)b.onclick=()=>{
-    const u=new URL(location.href);
-    if(b.dataset.filter)u.searchParams.set('topic',b.dataset.filter);
-    else u.searchParams.delete('topic');
-    u.hash='directory-title';
-    history.replaceState({noteLimit:pageSize},'',u);
-    limit=pageSize;
-    render();
-  };
-  more.onclick=()=>{
-    const topic=filters.querySelector<HTMLElement>('[aria-pressed=true]')?.dataset.filter;
-    const hidden=rows.find(r=>r.hidden&&(!topic||r.dataset.topic===topic));
-    limit+=pageSize;
-    history.replaceState({noteLimit:limit},'');
-    render();
-    hidden?.querySelector('a')?.focus({preventScroll:true});
-  };
+  window.addEventListener('popstate', render);
   render();
+  filters.hidden = false;
 </script>

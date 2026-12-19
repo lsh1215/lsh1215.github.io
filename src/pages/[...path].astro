@@ -44,7 +44,7 @@ const { Content, headings } = await render(note);
     </header>
     {isTopic ? <>
       <Content />
-      {items.length ? <NoteList notes={items} numbered/> :
+      {items.length ? <NoteList notes={items}/> :
         <div class="nothing"><Icon name="layers" size={36}/><p>아직 등록된 학습 노트가 없습니다.</p><a href="/#topics">다른 주제 보기</a></div>}
     </> : <>
       <div class="article-grid">

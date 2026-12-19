@@ -211,7 +211,7 @@ h1 {
   text-align: center;
 }
 .welcome {
-  padding: 94px 0 48px;
+  padding: clamp(36px, 4vw, 64px) 0 38px;
 }
 .overline {
   display: inline-flex;
@@ -236,7 +236,7 @@ h1 {
   border-radius: 50%;
 }
 .welcome h1 {
-  margin: 21px auto 24px;
+  margin: 21px auto 0;
   font-size: clamp(48px, 5.1vw, 72px);
   line-height: 1.12;
   letter-spacing: -0.045em;
@@ -247,7 +247,6 @@ h1 {
   background-clip: text;
   color: transparent;
 }
-.welcome p,
 .chapter p {
   font-size: clamp(17px, 1.55vw, 21px);
   font-weight: 480;
@@ -313,6 +312,7 @@ h1 {
 }
 .caption strong {
   font-size: 19px;
+  text-wrap: balance;
   line-height: 1.42;
   letter-spacing: -0.03em;
   padding-right: 34px;
@@ -526,14 +526,11 @@ dialog input {
     text-align: center;
   }
   .welcome {
-    padding: 70px 0 38px;
+    padding: 32px 0 26px;
   }
   .welcome h1 {
     font-size: clamp(36px, 10.7vw, 56px);
-    margin: 18px 0;
-  }
-  .welcome p {
-    font-size: clamp(15px, 4.3vw, 18px);
+    margin-top: 18px;
   }
   .crumb {
     font-size: 13px;
