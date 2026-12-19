@@ -5,6 +5,7 @@ import '../visualizations/lab.css';
 import Layout from '../layouts/Layout.astro';
 import NoteList from '../components/NoteList.astro';
 import '../styles/article.css';
+import '../visualizations/theme.css';
 import Icon from '../components/Icon.astro';
 import {library,url} from '../library';
 
@@ -34,6 +35,7 @@ const { Content, headings } = await render(note);
       <Icon name="next" size={14}/><span>{note.data.title}</span>
     </nav>
     <header class="chapter" id="notes">
+      {isTopic && <div class="overline">{items.length ? 'Collection · '+items.length : 'Coming soon'}</div>}
       <div class="lineup">
         <h1>{headline}</h1>
         {!isTopic && <button data-save={note.id} aria-label="노트 북마크"><Icon name="bookmark" size={23}/></button>}
@@ -42,7 +44,7 @@ const { Content, headings } = await render(note);
     </header>
     {isTopic ? <>
       <Content />
-      {items.length ? <NoteList notes={items} compact/> :
+      {items.length ? <NoteList notes={items} numbered/> :
         <div class="nothing"><Icon name="layers" size={36}/><p>아직 등록된 학습 노트가 없습니다.</p><a href="/#topics">다른 주제 보기</a></div>}
     </> : <>
       <div class="article-grid">

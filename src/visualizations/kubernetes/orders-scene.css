@@ -2,11 +2,11 @@
   container: orders / inline-size;
   margin: 28px 0;
   padding-block: 18px;
-  border-block: 1px solid #303946;
-  color: #eff5fc;
+  border-block: 1px solid var(--line);
+  color: var(--ink);
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
-  --os-accent: var(--tone, #b9a2ff);
+  --os-accent: var(--tone);
 }
 .os-heading,
 .os-heading > div,
@@ -21,18 +21,18 @@
   letter-spacing: -0.035em;
 }
 .os-heading button {
-  color: #adbcd0;
+  color: var(--soft);
   width: 38px;
   height: 38px;
   border-radius: 50%;
 }
 .os-heading button:hover {
-  background: #232c39;
-  color: white;
+  background: var(--surface);
+  color: var(--ink);
 }
 .os-settings,
 .os-footnote {
-  color: #a3b0c0;
+  color: var(--soft);
   font-size: 14px;
   text-wrap: pretty;
 }
@@ -41,9 +41,9 @@
   margin: 17px 0 21px;
 }
 .os-stages button {
-  color: #d4deec;
-  background: #181e27;
-  border: 1px solid #343d49;
+  color: var(--viz-text);
+  background: var(--paper);
+  border: 1px solid var(--line);
   border-radius: 24px;
   padding: 0 14px;
   min-height: 39px;
@@ -56,7 +56,7 @@
   border-color: var(--os-accent);
 }
 .os-stages button[aria-pressed='true'] {
-  color: #121124;
+  color: var(--paper);
   font-weight: 700;
   background: var(--os-accent);
   border-color: var(--os-accent);
@@ -76,17 +76,17 @@
   max-width: 410px;
 }
 .orders-scene text:not([fill]):not(g[fill] > text) {
-  fill: #eef5ff;
+  fill: var(--ink);
 }
 .os-route,
 .os-parcel {
-  color: #6ab3ff;
+  color: var(--viz-blue);
 }
 .orders-scene .os-busy {
-  color: #ffbd72;
+  color: var(--viz-orange);
 }
 .os-offline {
-  color: #ff837e;
+  color: var(--viz-red);
 }
 .os-flow {
   stroke-dasharray: 4 24;
@@ -130,23 +130,23 @@
   padding: 16px 0;
   gap: clamp(12px, 5cqw, 40px);
   justify-content: center;
-  border-block: 1px solid #2e3743;
+  border-block: 1px solid var(--line);
   font-size: 16px;
-  color: #b7c4d5;
+  color: var(--soft);
 }
 .os-metrics b {
-  color: #f2f6ff;
+  color: var(--ink);
   margin-left: 3px;
   font-weight: 680;
 }
 .os-metrics strong {
-  color: #61e0bf;
+  color: var(--viz-green);
 }
 .os-metrics [data-short='true'] {
-  color: #ffc47c;
+  color: var(--viz-orange);
 }
 .os-explanation {
-  color: #e1e8f2;
+  color: var(--viz-text);
   font-size: 16px;
   margin: 16px 0 8px;
   line-height: 1.7;

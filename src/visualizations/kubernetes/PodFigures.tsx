@@ -111,7 +111,7 @@ export function PodIdentity() {
             >
               <path d={replace ? 'M1 8H38 M62 8H98' : 'M1 8H98'} />
               <path d="M90 2L98 8 90 14" />
-              {replace && <path d="M46 2L40 14 M57 2L51 14" stroke="#ff958c" />}
+              {replace && <path d="M46 2L40 14 M57 2L51 14" stroke="var(--viz-red)" />}
             </svg>
           </div>
           {replace ? <PodStamp pod="P5" uid="b72e" /> : <PodStamp pod="P1" uid="a18f" />}

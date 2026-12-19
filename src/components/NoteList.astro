@@ -1,22 +1,32 @@
 ---
-import {url,type Note} from '../library';
+import {library,url,type Note} from '../library';
 import Icon from './Icon.astro';
 import Preview from './Preview.astro';
-interface Props { notes: Note[]; compact?:boolean }
-const { notes, compact } = Astro.props;
+interface Props { notes: Note[]; numbered?:boolean }
+const { notes, numbered } = Astro.props;
+const {topics}=await library();
+const titles=new Map(topics.map(t=>[t.id.split('/')[0], t.data.title]));
 ---
-<ul class:list={['cards',{compact}]}>
-  {notes.map(({id,data},i)=>(
-    <li>
+<ul class="cards">
+  {notes.map(({id,data},i)=>{
+    const [topic,slug] = id.split('/');
+    return <li data-topic={topic}>
       <a href={url(id)}>
-        <Preview slug={id.split('/')[1]} topic={id.split('/')[0]} />
+        <Preview slug={slug} topic={topic}/>
         <div class="caption">
-          {compact && <small>NOTE {String(i+1).padStart(2,'0')}</small>}
-          <strong>{data.title}<Icon name="arrow"/></strong>
+          <strong>{data.title}</strong>
           <p>{data.description}</p>
+          <small>{numbered ? 'NOTE '+String(i+1).padStart(2,'0') : titles.get(topic)}<Icon name="arrow" size={17}/></small>
         </div>
       </a>
-      <button data-save={id} aria-label={data.title+' 북마크'}><Icon name="bookmark"/></button>
+      <button data-save={id} aria-label={data.title+' 북마크'}><Icon name="bookmark" size={18}/></button>
     </li>
-  ))}
+  })}
 </ul>
+<script>
+  const previews = document.querySelectorAll('.preview');
+  const visibility = new IntersectionObserver(entries=>{
+    for(const entry of entries) entry.target.classList.toggle('in-view',entry.isIntersecting);
+  });
+  previews.forEach(p=>visibility.observe(p));
+</script>

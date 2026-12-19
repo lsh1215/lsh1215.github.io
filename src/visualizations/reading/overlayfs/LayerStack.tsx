@@ -30,7 +30,7 @@ const top = 'M12 0 155 -43 298 0 155 43Z';
 function Sheet({ color, fill }: { color: string; fill: string }) {
   return (
     <g strokeLinejoin="round" stroke={color} strokeWidth="1.2">
-      <path d="M12 0v9l143 43 143-43V0" fill="#111924" />
+      <path d="M12 0v9l143 43 143-43V0" fill="var(--paper)" />
       <path d="M12 0v9l143 43v-9Z" fill={color} fillOpacity=".25" />
       <path d={top} fill={fill} />
     </g>
@@ -41,11 +41,11 @@ function File({ kind }: { kind: 'blue' | 'green' | 'hidden' | 'empty' | 'missing
   const empty = kind === 'empty',
     hidden = kind === 'hidden' || kind === 'missing';
   const color = {
-    blue: '#80c2ff',
-    green: '#64e8b2',
-    hidden: '#ff998d',
-    empty: '#d2e2f1',
-    missing: '#ff998d',
+    blue: 'var(--viz-blue)',
+    green: 'var(--viz-green)',
+    hidden: 'var(--viz-red)',
+    empty: 'var(--viz-text)',
+    missing: 'var(--viz-red)',
   }[kind];
   return (
     <g
@@ -55,8 +55,8 @@ function File({ kind }: { kind: 'blue' | 'green' | 'hidden' | 'empty' | 'missing
       strokeLinejoin="round"
       strokeLinecap="round"
     >
-      <ellipse cx="0" cy="10" rx="29" ry="7" fill="#050c14" opacity=".48" stroke="none" />
-      <path d="M-16 8v-44H5l12 12V8Z" fill="#172736" strokeDasharray={empty ? '4 5' : undefined} />
+      <ellipse cx="0" cy="10" rx="29" ry="7" fill="#7e8dbd" opacity=".48" stroke="none" />
+      <path d="M-16 8v-44H5l12 12V8Z" fill="var(--paper)" strokeDasharray={empty ? '4 5' : undefined} />
       {!empty && <path d="M5 -36v12h12" fill={color} fillOpacity=".35" />}
       {!empty &&
         (hidden ? (
@@ -76,13 +76,13 @@ export default function LayerStack() {
   const [stage, setStage] = useState(0);
   const [open, setOpen] = useState(true);
   const { file, note, upper, merged } = stages[stage];
-  const tone = ['#7abfff', '#64e8b2', '#ff998d'][stage];
+  const tone = ['var(--viz-blue)', 'var(--viz-green)', 'var(--viz-red)'][stage];
   function select(i: number) {
     setOpen(true);
     setStage(i);
   }
   return (
-    <figure className="ls-stack" data-step={stage} data-expanded={open}>
+    <figure id="figure" className="ls-stack" data-step={stage} data-expanded={open}>
       <div className="ls-head">
         <strong>/app/color</strong>
         <button onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={id}>
@@ -111,59 +111,59 @@ export default function LayerStack() {
         >
           <defs>
             <linearGradient id={id + 'glass'} x2="1" y2="0.7">
-              <stop stopColor="#193349" />
-              <stop offset="1" stopColor="#2b5880" />
+              <stop stopColor="var(--viz-blue-bg)" />
+              <stop offset="1" stopColor="var(--viz-blue-depth)" />
             </linearGradient>
             <linearGradient id={id + 'lid'} x2="1" y2="0.8">
-              <stop stopColor="#1d3043" />
+              <stop stopColor="var(--viz-blue-bg)" />
               <stop offset="1" stopColor={tone} stopOpacity=".28" />
             </linearGradient>
             <pattern width="14" height="14" patternUnits="userSpaceOnUse" id={id + 'dots'}>
-              <circle cx="7" cy="7" r="1" fill="#a6d0ff" opacity=".14" />
+              <circle cx="7" cy="7" r="1" fill="var(--viz-blue)" opacity=".14" />
             </pattern>
           </defs>
-          <g fontSize="18" fontWeight="600" fill="#c3cfdf">
+          <g fontSize="18" fontWeight="600" fill="var(--soft)">
             <g className="ls-base">
-              <path d={top} transform="translate(0 68)" fill="#060b12" opacity=".6" />
+              <path d={top} transform="translate(0 68)" fill="#d8dffc" opacity=".6" />
               {Array.from({ length: 8 }, (_, i) => (
                 <g key={i} transform={`translate(0 ${(7 - i) * 8})`}>
-                  <Sheet fill="#1e2c3b" color="#536e89" />
+                  <Sheet fill="var(--surface)" color="var(--viz-wire)" />
                 </g>
               ))}
               <path d={top} fill={`url(#${id}dots)`} />
               <g
                 transform="matrix(1 .3 -1 .3 155 -28)"
-                stroke="#7d94ab"
+                stroke="var(--viz-wire)"
                 strokeWidth="3"
                 fill="none"
                 strokeLinejoin="round"
               >
-                <path d="M4 19h28l12-12h40v62H4z" fill="#263c52" />
-                <path d="M4 69 16 29h80L84 69Z" fill="#394f67" />
+                <path d="M4 19h28l12-12h40v62H4z" fill="var(--viz-edge)" />
+                <path d="M4 69 16 29h80L84 69Z" fill="var(--viz-slate)" />
               </g>
               <path
                 d={open ? 'M304 0h6v65h-6' : 'M304 -12h6v77h-6'}
-                stroke="#8b9fb6"
+                stroke="var(--viz-wire)"
                 strokeWidth="1.6"
                 fill="none"
               />
               <text className="ls-detail" x="321" y="29">
                 기본 이미지
               </text>
-              <text x="321" y={open ? 52 : 18} fill="#a7b9d1">
+              <text x="321" y={open ? 52 : 18} fill="var(--soft)">
                 {open ? '8개 층' : '9개 층'}
               </text>
             </g>
             <path
               className="ls-guides"
               strokeDasharray="4 5"
-              stroke="#82baf0"
+              stroke="var(--viz-blue)"
               d="M12 65v181M298 65v181M155 108v181"
             />
             <g className="ls-image">
-              <Sheet fill={`url(#${id}glass)`} color="#7abfff" />
-              <path d="M298 6h18" stroke="#7abfff" />
-              <text x="321" y="12" fill="#93caff">
+              <Sheet fill={`url(#${id}glass)`} color="var(--viz-blue)" />
+              <path d="M298 6h18" stroke="var(--viz-blue)" />
+              <text x="321" y="12" fill="var(--viz-blue)">
                 {open ? 'RUN' : '이미지'}
               </text>
               <text className="ls-detail" x="321" y="36">
@@ -174,7 +174,7 @@ export default function LayerStack() {
               </g>
             </g>
             <g className="ls-upper">
-              <path d={top} fill="#172737" />
+              <path d={top} fill="var(--surface)" />
               <Sheet fill={`url(#${id}lid)`} color={tone} />
               <path d="M298 0h11l10 -22h9" stroke={tone} fill="none" />
               <text x="330" y="-17" fill={tone}>
@@ -265,14 +265,14 @@ export function ImageBuild() {
           aria-label={`기본 8개 층${step ? ' 위에 /app/color 파일이 든 한 층을 추가했습니다.' : ''}`}
           role="img"
         >
-          <path d={top} transform="translate(0 165)" fill="#080c11" />
+          <path d={top} transform="translate(0 165)" fill="#e6e9f9" />
           {Array.from({ length: count }, (_, i) => (
             <g key={i} transform={`translate(0 ${152 - 12 * i})`}>
               <g
                 className={i === 8 ? 'ls-drop ls-added' : 'ls-drop'}
                 style={{ animationDelay: i === 8 ? '0s' : i * 0.13 + 's' }}
               >
-                <Sheet fill={i === 8 ? '#24496e' : '#1b2b3c'} color={i === 8 ? '#8acbff' : '#67839e'} />
+                <Sheet fill={i === 8 ? 'var(--viz-blue-depth)' : 'var(--surface)'} color={i === 8 ? 'var(--viz-blue)' : 'var(--viz-wire)'} />
                 {i === 8 && <File kind="blue" />}
               </g>
             </g>

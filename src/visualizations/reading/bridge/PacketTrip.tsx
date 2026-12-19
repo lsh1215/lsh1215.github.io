@@ -23,8 +23,8 @@ const remote = [
 
 function Terminal() {
   return (
-    <g transform="translate(54 59)" stroke="#99caff" strokeWidth="1.4">
-      <rect x="-19" y="-15" width="38" height="30" rx="5" fill="#203752" />
+    <g transform="translate(54 59)" stroke="var(--viz-blue)" strokeWidth="1.4">
+      <rect x="-19" y="-15" width="38" height="30" rx="5" fill="var(--viz-blue-bg)" />
       <path d="M-18 -7H18M-12 -11h1m4 0h1" />
       <path d="M-10 -1l5 4-5 4m10 0h7" strokeWidth="2" />
     </g>
@@ -33,10 +33,10 @@ function Terminal() {
 
 function Server() {
   return (
-    <g transform="translate(252 59)" stroke="#71dbc7" strokeWidth="1.35">
+    <g transform="translate(252 59)" stroke="var(--viz-green)" strokeWidth="1.35">
       {[-15, 1].map((y) => (
         <g key={y} transform={`translate(0 ${y})`}>
-          <rect x="-21" width="42" height="14" rx="3" fill="#193939" />
+          <rect x="-21" width="42" height="14" rx="3" fill="var(--viz-green-bg)" />
           <path d="M-15 7h2m5 0h2" strokeWidth="3" />
           <path d="M6 5v4m4-4v4m4-4v4" />
         </g>
@@ -48,10 +48,10 @@ function Server() {
 function Coupler({ x, color }: { x: number; color: string }) {
   return (
     <g transform={`translate(${x} 149)`} stroke={color} strokeWidth="1.4">
-      <path d="M0 0V50" stroke="#394859" strokeWidth="8" />
+      <path d="M0 0V50" stroke="var(--viz-edge)" strokeWidth="8" />
       {[false, true].map((flip) => (
         <g key={String(flip)} transform={flip ? 'translate(0 50) rotate(180)' : undefined}>
-          <path d="M-13 -9H13V3L8 9H-8L-13 3Z" fill="#19222f" />
+          <path d="M-13 -9H13V3L8 9H-8L-13 3Z" fill="var(--paper)" />
           <path d="M-7 -4V1M-2 -4V1M3 -4V1M8 -4V1" />
           <path d="M-5 10h10m-10 4h10" />
         </g>
@@ -72,7 +72,7 @@ const loop = ['M54 76V102Q54 116 68 116H87', 'M87 116H110Q124 116 124 102V78'];
 
 function MapView({ bridge, position }: { bridge: boolean; position: number }) {
   const paths = bridge ? through : loop;
-  const color = bridge ? '#6befcb' : '#ffb47e';
+  const color = bridge ? 'var(--viz-green)' : 'var(--viz-orange)';
   const arrived = position >= paths.length;
   return (
     <svg
@@ -95,31 +95,31 @@ function MapView({ bridge, position }: { bridge: boolean; position: number }) {
             width="158"
             height="160"
             rx="15"
-            fill={i ? '#142429' : '#152132'}
-            stroke={i ? '#477676' : '#47668d'}
+            fill={i ? 'var(--viz-green-bg)' : 'var(--viz-blue-bg)'}
+            stroke={i ? 'var(--viz-green)' : 'var(--viz-blue)'}
             strokeDasharray="5 4"
           />
-          <text x="79" y="23" fontSize="15" fontWeight="680" fill={i ? '#8de3d1' : '#a3cdff'}>
+          <text x="79" y="23" fontSize="15" fontWeight="680" fill={i ? 'var(--viz-green)' : 'var(--viz-blue)'}>
             {i ? 'db' : 'web'}
           </text>
         </g>
       ))}
       <Terminal />
       <Server />
-      <g fill="#dce8f9">
+      <g fill="var(--viz-text)">
         <text x="44" y="96" textAnchor="end" fontSize="13">
           wget
         </text>
-        <text x="124" y="56" fill="#ffbf99">
+        <text x="124" y="56" fill="var(--viz-orange)">
           5432
         </text>
-        <text x="89" y="107" fill={bridge ? '#9db2c8' : color}>
+        <text x="89" y="107" fill={bridge ? 'var(--soft)' : color}>
           lo
         </text>
         <text x="282" y="64" textAnchor="start">
           5432
         </text>
-        <text x="294" y="110" fontSize="13" fill="#b2cecf">
+        <text x="294" y="110" fontSize="13" fill="var(--soft)">
           172.20.0.3
         </text>
         <text x="98" y="154">
@@ -128,29 +128,29 @@ function MapView({ bridge, position }: { bridge: boolean; position: number }) {
         <text x="297" y="154">
           eth0
         </text>
-        <text x="170" y="184" fill="#b9c5d3" fontSize="13">
+        <text x="170" y="184" fill="var(--soft)" fontSize="13">
           리눅스 호스트
         </text>
-        <text x="105" y="205" fill="#9dc8ff">
+        <text x="105" y="205" fill="var(--viz-blue)">
           veth 1
         </text>
-        <text x="201" y="205" fill="#89d9cb">
+        <text x="201" y="205" fill="var(--viz-green)">
           veth 2
         </text>
       </g>
-      <path d="M124 70V78" stroke="#65778f" strokeWidth="7" />
-      <path d="M23 234L32 221H307L317 234V266L311 273H23Z" fill="#242e3d" stroke="#66788c" />
-      <path d="M23 234H317M23 266H311L317 261" stroke="#586c83" />
-      <path d="M37 253h6m6 0h6" stroke="#83c6ff" strokeWidth="4" />
-      <path d="M277 249v9m6-9v9m6-9v9m6-9v9" stroke="#8d9daf" strokeWidth="2" />
-      <text x="170" y="259" fill="#f0f5fd" fontSize="15" fontWeight="620">
+      <path d="M124 70V78" stroke="var(--viz-wire)" strokeWidth="7" />
+      <path d="M23 234L32 221H307L317 234V266L311 273H23Z" fill="var(--viz-slate)" stroke="var(--viz-wire)" />
+      <path d="M23 234H317M23 266H311L317 261" stroke="var(--viz-wire)" />
+      <path d="M37 253h6m6 0h6" stroke="var(--viz-blue)" strokeWidth="4" />
+      <path d="M277 249v9m6-9v9m6-9v9m6-9v9" stroke="var(--soft)" strokeWidth="2" />
+      <text x="170" y="259" fill="var(--ink)" fontSize="15" fontWeight="620">
         브리지
       </text>
       {[...through, ...loop].map((d) => (
-        <path key={d} d={d} stroke="#465469" strokeWidth="2.6" />
+        <path key={d} d={d} stroke="var(--viz-wire)" strokeWidth="2.6" />
       ))}
-      <Coupler x={54} color="#86bbff" />
-      <Coupler x={252} color="#86decc" />
+      <Coupler x={54} color="var(--viz-blue)" />
+      <Coupler x={252} color="var(--viz-green)" />
       {paths.map((d, i) => {
         const progress = Math.min(1, Math.max(0, position - i));
         const current = Math.floor(position) === i;

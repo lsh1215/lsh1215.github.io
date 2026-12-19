@@ -1,0 +1,196 @@
+.preview {
+  --canvas: #f3f1ea;
+  color: #263af4;
+  position: relative;
+  overflow: hidden;
+  border-radius: 23px 23px 0 0;
+  background: var(--canvas);
+}
+.preview::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, currentColor 0.75px, transparent 0.96px) center/16px 16px;
+  opacity: 0.16;
+}
+.preview svg {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/3;
+}
+.preview text {
+  font:
+    600 12px ui-monospace,
+    monospace;
+  dominant-baseline: middle;
+  text-anchor: middle;
+  fill: currentColor;
+  stroke: none;
+}
+.preview .white {
+  fill: white;
+}
+.preview .big {
+  font-size: 20px;
+}
+[data-preview='bloom-filter'] {
+  --canvas: #f9f9f5;
+}
+[data-preview='overlayfs'] {
+  --canvas: #13132a;
+  color: #a7bbff;
+  background: radial-gradient(ellipse at 50% 50%, #34338b, transparent 65%), var(--canvas);
+}
+[data-preview='service'] {
+  --canvas: #eeeafa;
+  color: #6133e4;
+}
+[data-preview='redis'] {
+  --canvas: #ffeae5;
+  color: #be372e;
+}
+[data-preview='rdb'] {
+  --canvas: #ddf8f1;
+  color: #006d63;
+}
+[data-preview='why-kafka-in-msa'] {
+  --canvas: #f5f0e8;
+  color: #1c2131;
+}
+[data-preview='pod-recovery'] {
+  --canvas: #0d1837;
+  color: #a0baff;
+}
+[data-preview='bridge'] {
+  --canvas: #f6efff;
+  color: #8541c9;
+}
+[data-preview='clickhouse'] {
+  --canvas: #fff4cf;
+  color: #865301;
+}
+[data-preview='elasticsearch'] {
+  --canvas: #f0f0ff;
+  color: #5332d7;
+}
+[data-preview='prometheus'] {
+  --canvas: #141525;
+  color: #ff9d64;
+}
+[data-preview='port-publishing'] {
+  --canvas: #e1f4ff;
+  color: #036493;
+}
+.preview :is(.trace, .route) {
+  stroke-width: 5;
+  stroke-dasharray: 0.09 1.2;
+  stroke-dashoffset: -0.53;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .preview.in-view .slice {
+    animation: spread 4.6s ease-in-out;
+  }
+  .preview.in-view .route {
+    animation: travel 3.4s ease-in-out;
+  }
+  .preview.in-view .trace {
+    animation: travel 4s ease-in-out calc(var(--n) * 0.18s);
+  }
+  .preview.in-view .bit {
+    animation: light-bit 4s ease-in-out calc(var(--n) * 0.18s);
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  .preview.in-view .curve {
+    stroke-dasharray: 1;
+    animation: draw-line 4s ease-in-out;
+  }
+  .preview.in-view .event {
+    animation: append-event 4s ease-out calc(var(--n) * 0.14s);
+  }
+  .preview.in-view .scan {
+    animation: scan-column 4s ease-in-out calc(var(--n) * 0.28s);
+  }
+  .cards li:is(:hover, :focus-within) .preview.in-view * {
+    animation-iteration-count: infinite;
+  }
+}
+@keyframes spread {
+  0%,
+  100% {
+    transform: translateY(var(--shift));
+  }
+  46%,
+  60% {
+    transform: translateY(calc(-1 * var(--shift)));
+  }
+}
+@keyframes travel {
+  0% {
+    stroke-dashoffset: 0.11;
+    opacity: 0;
+  }
+  6%,
+  39% {
+    opacity: 1;
+  }
+  46%,
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+@keyframes light-bit {
+  0%,
+  40% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  48% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  54%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  99%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes draw-line {
+  0%,
+  100% {
+    stroke-dashoffset: 1;
+  }
+  50%,
+  84% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes append-event {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  12%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes scan-column {
+  0%,
+  38%,
+  100% {
+    stroke-width: 1.6;
+  }
+  15% {
+    stroke-width: 2.5;
+    fill-opacity: 0.36;
+  }
+}

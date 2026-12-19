@@ -1,9 +1,9 @@
 .esr {
   container: esr / inline-size;
   margin: 26px 0;
-  border-block: 1px solid #303946;
+  border-block: 1px solid var(--line);
   padding: 18px 0;
-  color: #e6edf7;
+  color: var(--ink);
   font-size: 16px;
   font-variant-numeric: tabular-nums;
   line-height: 1.55;
@@ -15,7 +15,7 @@
   font-size: 19px;
 }
 .esr figcaption {
-  color: #aab6c9;
+  color: var(--soft);
   font-size: 14px;
   margin-top: 12px;
   text-wrap: pretty;
@@ -42,7 +42,7 @@
 .esr-head span,
 .esr-replay {
   font-size: 14px;
-  color: #c8bfdc;
+  color: var(--soft);
 }
 .esr-replay {
   min-height: 36px;
@@ -51,12 +51,12 @@
   margin: 12px 0 24px;
 }
 .esr-controls button {
-  border: 1px solid #3d4759;
+  border: 1px solid var(--viz-edge);
   padding: 6px 14px;
   border-radius: 24px;
   font-size: 15px;
   min-height: 39px;
-  background: #191f2a;
+  background: var(--paper);
 }
 .esr-controls button:hover {
   border-color: var(--tone);
@@ -64,7 +64,7 @@
 .esr-controls button[aria-pressed='true'] {
   background: var(--tone);
   border-color: var(--tone);
-  color: #181123;
+  color: var(--paper);
   font-weight: 700;
 }
 .esr-wide,
@@ -108,21 +108,21 @@
   margin-right: 5px;
   text-align: center;
   border-radius: 8px;
-  background: #202734;
+  background: var(--surface);
   padding: 3px 0 6px;
-  color: #ffc08d;
+  color: var(--viz-orange);
 }
 .esr-words small {
   display: block;
-  color: #aebad0;
+  color: var(--soft);
 }
 .esr-words [data-term='밤'] {
-  color: #d1b5ff;
-  background: #2a253e;
+  color: var(--viz-violet);
+  background: var(--viz-violet-bg);
 }
 .esr-words [data-term='바다'] {
-  color: #6ce3dc;
-  background: #163034;
+  color: var(--viz-green);
+  background: var(--viz-green-bg);
 }
 .esr-words svg {
   position: absolute;
@@ -136,10 +136,10 @@
   justify-content: space-around;
 }
 .esr [data-pass='false'] {
-  color: #ffb886;
+  color: var(--viz-orange);
 }
 .esr [data-pass='true'] {
-  color: #75e0c7;
+  color: var(--viz-green);
 }
 .esr-slider {
   margin: 20px 0;
@@ -163,7 +163,7 @@
 }
 .esr-score > div {
   flex: 1;
-  background: #222c38;
+  background: var(--surface);
   border-radius: 8px;
 }
 .esr-score > div > div {
@@ -172,7 +172,7 @@
   border-radius: 8px;
 }
 .esr-score + .esr-score > div > div {
-  background: #6ce3dc;
+  background: var(--viz-green);
 }
 .esr-events {
   margin: 18px 0;
@@ -186,10 +186,10 @@
   gap: 3px;
 }
 .esr-events > div + div {
-  border-left: 1px solid #303946;
+  border-left: 1px solid var(--line);
 }
 .esr-events small {
-  color: #adb7ca;
+  color: var(--soft);
 }
 @container esr (max-width:535px) {
   .esr .esr-small {

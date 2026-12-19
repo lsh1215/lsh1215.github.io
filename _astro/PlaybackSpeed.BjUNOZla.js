@@ -1,0 +1,1 @@
+import{j as o}from"./jsx-runtime.u17CrQMm.js";function s({speed:t,onChange:a}){const n=t===1?1.5:t===1.5?.75:1;return o.jsxs("button",{type:"button",className:"speed","aria-label":`재생 속도 ${t}배, ${n}배로 변경`,onClick:()=>a(n),children:[t,"×"]})}export{s as P};

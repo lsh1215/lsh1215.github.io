@@ -8,7 +8,7 @@
   line-height: 1.55;
   font-variant-numeric: tabular-nums;
   --pt-fill: color-mix(in srgb, var(--tone) 14%, var(--paper));
-  --pt-warm: #ffc187;
+  --pt-warm: var(--viz-orange);
 }
 .pt-figure figcaption {
   margin-top: 12px;
@@ -109,7 +109,7 @@
   color: var(--pt-warm);
 }
 .pt-slot {
-  border: 1px dashed #556578;
+  border: 1px dashed var(--viz-wire);
   color: var(--soft);
   border-radius: 10px;
 }
@@ -121,12 +121,12 @@
 }
 .pt-log {
   position: relative;
-  background: #2c2523;
-  border-block: 1px solid #92704f;
-  border-inline: 1px dashed #92704f;
+  background: var(--viz-orange-bg);
+  border-block: 1px solid var(--viz-orange);
+  border-inline: 1px dashed var(--viz-orange);
   box-shadow:
-    0 4px #101319,
-    0 5px #765434;
+    0 4px var(--paper),
+    0 5px var(--viz-orange);
 }
 .pt-log svg {
   position: absolute;
@@ -219,7 +219,7 @@
   text-align: center;
 }
 .pt-encoded [data-control] {
-  background: #282f3b;
+  background: var(--viz-slate);
   padding-block: 4px;
   border-radius: 4px;
 }

@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
 import './rdb-reading.css';
 
-const ink = '#dfe7f3';
+const ink = 'var(--ink)';
 const mint = 'var(--tone)';
-const amber = '#ffca80';
-const dim = '#8696ab';
+const amber = 'var(--viz-orange)';
+const dim = 'var(--soft)';
 const orders = [40, 20, 55];
 
 function Tag({ x, y, active }: { x: number; y: number; active: boolean }) {
   return (
     <g transform={`translate(${x} ${y})`} stroke={active ? mint : dim} strokeWidth="1.5" fill="none">
-      <path d="M-11 -6H5L11 0 5 6H-11Z" fill={active ? '#12433a' : '#1b2836'} />
+      <path d="M-11 -6H5L11 0 5 6H-11Z" fill={active ? 'var(--tint)' : 'var(--surface)'} />
       <circle cx="4" r="1.3" fill={active ? mint : dim} />
       <path d="M-7 -2h6m-6 4h4" />
     </g>
@@ -29,11 +29,11 @@ function Leaf({
   complete: boolean;
 }) {
   const missing = opened && complete && !keys.includes(target);
-  const color = missing ? amber : opened ? mint : '#58697f';
+  const color = missing ? amber : opened ? mint : 'var(--viz-wire)';
   return (
     <g>
-      <rect x="-68" y="5" width="136" height="62" rx="8" stroke={color} fill="#263441" />
-      <rect x="-68" width="136" height="62" rx="8" fill="#1e2936" stroke={color} strokeWidth="1.5" />
+      <rect x="-68" y="5" width="136" height="62" rx="8" stroke={color} fill="var(--viz-slate)" />
+      <rect x="-68" width="136" height="62" rx="8" fill="var(--surface)" stroke={color} strokeWidth="1.5" />
       {keys.map((n, i) => {
         const hit = complete && opened && n === target;
         return (
@@ -42,7 +42,7 @@ function Leaf({
             className={hit ? 'rdbr-hit' : undefined}
             transform={`translate(${(i - (keys.length - 1) / 2) * 43} 0)`}
           >
-            <rect x="-19" y="5" width="38" height="52" rx="5" fill={hit ? '#15473d' : '#111924'} />
+            <rect x="-19" y="5" width="38" height="52" rx="5" fill={hit ? 'var(--tint)' : 'var(--paper)'} />
             <text y="27" fill={hit ? mint : ink} fontSize="18" fontWeight="650">
               {n}
             </text>
@@ -84,18 +84,18 @@ function Tree({ plus, target, step }: { plus: boolean; target: number; step: num
         aria-label={`루트 40에는 ${plus ? '경계만' : '행 주소가'} 있습니다. ${result}.`}
       >
         <g transform="translate(99 7)">
-          <path d="M0 6Q0 0 6 0H105L122 17V63H0Z" fill="#263345" stroke="#708198" />
-          <path d="M0 6Q0 0 6 0H105L122 17V58H0Z" fill="#1d2938" stroke={rootColor} strokeWidth="1.6" />
-          <path d="M105 0V17H122" stroke={rootColor} fill="#344153" />
-          <text x="32" y="21" fontSize="14" fill="#c5cfdf">
+          <path d="M0 6Q0 0 6 0H105L122 17V63H0Z" fill="var(--viz-slate)" stroke="var(--viz-wire)" />
+          <path d="M0 6Q0 0 6 0H105L122 17V58H0Z" fill="var(--paper)" stroke={rootColor} strokeWidth="1.6" />
+          <path d="M105 0V17H122" stroke={rootColor} fill="var(--viz-edge)" />
+          <text x="32" y="21" fontSize="14" fill="var(--soft)">
             루트
           </text>
           <text x="32" y="46" fontSize="22" fontWeight="700" fill={target === 40 ? rootColor : ink}>
             40
           </text>
-          <path d="M58 9V49" stroke="#536377" />
+          <path d="M58 9V49" stroke="var(--viz-wire)" />
           {plus ? (
-            <path d="M79 22V12H98L93 17 98 22H79V26" stroke={amber} fill="#694526" strokeWidth="1.5" />
+            <path d="M79 22V12H98L93 17 98 22H79V26" stroke={amber} fill="var(--viz-orange-bg)" strokeWidth="1.5" />
           ) : (
             <Tag x={87} y={19} active={stop && step > 0} />
           )}
@@ -108,10 +108,10 @@ function Tree({ plus, target, step }: { plus: boolean; target: number; step: num
           const start = right ? 192 : 128;
           const opened = step > 0 && !stop && (target > 40 || (target === 40 && plus)) === right;
           const path = `M${start} 70C${start} 103 ${x} 72 ${x} 110V130`;
-          const line = opened ? mint : '#61748b';
+          const line = opened ? mint : 'var(--viz-wire)';
           return (
             <g key={x}>
-              <path d={path} stroke="#53657d" strokeWidth="2" />
+              <path d={path} stroke="var(--viz-wire)" strokeWidth="2" />
               {opened && (
                 <path d={path} pathLength="1" stroke={mint} strokeWidth="3.5" className="rdbr-trace" />
               )}
@@ -127,7 +127,7 @@ function Tree({ plus, target, step }: { plus: boolean; target: number; step: num
               )}
               <circle cx={start} cy="70" r="4" fill={line} />
               <path d={`M${x - 5} 125l5 6 5-6`} stroke={line} strokeWidth="2" />
-              <text x={right ? 282 : 38} y="112" fill={opened ? mint : '#b0bfd4'} fontSize="14">
+              <text x={right ? 282 : 38} y="112" fill={opened ? mint : 'var(--soft)'} fontSize="14">
                 {right ? (plus ? '40 이상' : '40 초과') : '40 미만'}
               </text>
               <g transform={`translate(${x} 136)`}>
@@ -137,7 +137,7 @@ function Tree({ plus, target, step }: { plus: boolean; target: number; step: num
                   opened={opened}
                   complete={complete}
                 />
-                <text y="88" fontSize="14" fill={opened ? mint : '#adbad0'}>
+                <text y="88" fontSize="14" fill={opened ? mint : 'var(--soft)'}>
                   리프 {right ? 'B' : 'A'}
                 </text>
               </g>
@@ -171,11 +171,11 @@ export default function IndexLookup() {
   }
   const captions = [
     target === 40
-      ? '두 루트 모두 40을 담고 있습니다. 어느 쪽에 행 주소가 있나요?'
-      : `${target}번은 40보다 ${target < 40 ? '작습니다' : '큽니다'}. 어느 쪽 리프를 열어야 할까요?`,
+      ? '두 루트 모두 키 40을 저장하지만 행 주소는 B-Tree의 루트에만 있습니다.'
+      : `${target}번은 40보다 ${target < 40 ? '작습니다' : '큽니다'}. ${target < 40 ? '왼쪽' : '오른쪽'} 리프를 선택합니다.`,
     target === 40
-      ? 'B-Tree는 여기서 멈춥니다. B+Tree의 40은 리프 B가 시작하는 번호라서 한 장 더 엽니다.'
-      : `두 트리 모두 리프 ${target < 40 ? 'A' : 'B'}를 열었습니다. 정렬된 번호 사이에서 ${target}번을 찾아보세요.`,
+      ? 'B-Tree는 루트에서 탐색을 마칩니다. B+Tree는 경계 키 40을 따라 리프 B를 읽습니다.'
+      : `두 트리 모두 리프 ${target < 40 ? 'A' : 'B'}를 열었습니다. 정렬된 번호 사이에서 ${target}번을 찾습니다.`,
     target === 55
       ? '50 바로 다음이 60입니다. 55가 들어갈 자리가 비었으니 다른 페이지를 열 필요가 없습니다.'
       : target === 40

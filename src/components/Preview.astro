@@ -1,10 +1,13 @@
 ---
+import '../styles/preview.css';
+import {positions, width} from '../visualizations/reading/bloom-filter/model';
 interface Props { slug:string; topic:string }
 const {slug,topic} = Astro.props;
 ---
-<div class="preview" data-slug={topic==='data-structure'?slug:topic}>
-<svg viewBox="0 0 280 128" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round">
+<div class="preview" data-preview={slug}>
+<svg viewBox="0 -41 280 210" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
  {slug==='rdb' ? <>
+   <path class="route" d="M116 45V58H52Q46 58 46 64V81" pathLength="1"/>
    <path d="M116 45v13H52q-6 0-6 6v17M164 45v13h64q6 0 6 6v17M140 45v36M78 95h30m64 0h30"/>
    <path d="M102 91l6 4-6 4m94-8 6 4-6 4"/>
    {[[25,40],[10,20],[25,30],[40,50,60]].map((row,i)=><g transform={`translate(${[108,14,108,202][i]} ${i?81:17})`}>
@@ -14,7 +17,7 @@ const {slug,topic} = Astro.props;
    </g>)}
  </> : slug==='redis' ? <>
    {[0,1,2,3].map(i=><g transform={`translate(52 ${12+i*27})`}>
-     <rect width="36" height="23" rx="4" fill="currentColor" fill-opacity=".22"/>
+     <rect class="scan" style={`--n:${i}`} width="36" height="23" rx="4" fill="currentColor" fill-opacity=".22"/>
      <text x="18" y="12">{i}</text>
      {i!==0 && <><path d="M36 12h27l-5-4m5 4-5 4"/>
      <rect x="64" width="50" height="23" rx="5" fill="currentColor" fill-opacity=".1"/>
@@ -22,9 +25,29 @@ const {slug,topic} = Astro.props;
      {i===1 && <><path d="M114 12h25l-5-4m5 4-5 4"/>
      <rect x="140" width="50" height="23" rx="5" fill="currentColor" fill-opacity=".1"/><text x="165" y="12">A · 1</text></>}
    </g>)}
+ </> : slug==='bloom-filter' ? <>
+   <g transform="translate(0 -10)">
+     <rect x="116" y="-7" width="48" height="36" rx="10" fill="currentColor"/>
+     <text x="140" y="12" class="white big">A</text>
+     {positions.A.map((i,n)=>{
+       const x=30+i*20;
+       const path=`M140 30 C140 57 ${x} 42 ${x} 76`;
+       return <g style={`--n:${n}`}>
+         <path d={path} stroke-dasharray="3 4" opacity=".55"/>
+         <path d={path} class="trace" pathLength="1"/>
+         <path d={`M${x-4} 73l4 5 4-5`}/>
+       </g>
+     })}
+     {Array.from({length:width},(_,i)=>positions.A.indexOf(i)).map((n,i)=>
+       <g transform={`translate(${30+i*20} 101)`} style={`--n:${n}`}>
+         <rect x="-8.5" y="-15" width="17" height="30" rx="4" fill="white" opacity=".4"/>
+         <text y="1" opacity=".6">0</text>
+         {n>=0 && <g class="bit"><rect x="-8.5" y="-15" width="17" height="30" rx="4" fill="currentColor"/><text y="1" class="white">1</text></g>}
+       </g>)}
+   </g>
  </> : slug==='elasticsearch' ? <>
    {['낮','바다','밤','산'].map((word,i)=><g transform={`translate(64 ${7+i*30})`}>
-     <rect width="58" height="25" rx="5" fill="currentColor" fill-opacity=".23"/>
+     <rect class="scan" style={`--n:${i}`} width="58" height="25" rx="5" fill="currentColor" fill-opacity=".23"/>
      <text x="29" y="13">{word}</text><path d="M58 13h28l-5-4m5 4-5 4"/>
      {[[3,4],[1,3],[1,2],[2,4]][i].map((n,j)=><g transform={`translate(${89+j*32} 0)`}>
        <rect width="26" height="25" rx="5" fill="currentColor" fill-opacity=".08"/><text x="13" y="13">D{n}</text>
@@ -33,36 +56,68 @@ const {slug,topic} = Astro.props;
  </> : slug==='prometheus' ? <>
    {[26,50,74,98].map(y=><path d={`M25 ${y}h230`} stroke-dasharray="3 4" opacity=".35"/>)}
    {[[72,63,36,54,45,27,54,63],[108,90,99,81,72,90,99,108]].map((ys,i)=>
-   <g opacity={i ? .6 : 1}><polyline points={ys.map((y,x)=>[28+x*32,y].join(',')).join(' ')} stroke-width="2.5"/>
-   {ys.map((y,x)=><circle cx={28+x*32} cy={y} r="3.2" fill="#192334"/>)}</g>)}
+   <g opacity={i ? .6 : 1}><polyline class="curve" pathLength="1" points={ys.map((y,x)=>[28+x*32,y].join(',')).join(' ')} stroke-width="2.5"/>
+   {ys.map((y,x)=><circle cx={28+x*32} cy={y} r="3.2" fill="var(--canvas)"/>)}</g>)}
  </> : slug==='clickhouse' ? <>
    {[0,1,2,3,4,5].map(i=><g transform={`translate(${34+i*36} 29)`} opacity={i===2||i===3?1:.48}>
-     {[0,1,2,3,4].map(j=><rect y={j*15} width="30" height="12" rx="2" fill="currentColor" fill-opacity={i===2||i===3 ? .3 : .05}/>)}
+     {[0,1,2,3,4].map(j=><rect class="scan" style={`--n:${i}`} y={j*15} width="30" height="12" rx="2" fill="currentColor" fill-opacity={i===2||i===3 ? .3 : .05}/>)}
      {i%2===0 && <><text x="15" y="-11">{[10,30,50][i/2]}</text><path d="M15-5v5"/></>}<text x="15" y="88">{[10,15,30,35,50,60][i]}</text>
    </g>)}
  </> : slug==='chroot' ? <>
-   <path d="M140 24V52H71V82M140 52H209V82"/>
+   <path d="M140 24V52H71V82M140 52H209V82"/><path class="route" pathLength="1" d="M140 24V52H209V82"/>
    {['/','/etc','/srv/box'].map((v,i)=><g transform={`translate(${[140,71,209][i]} ${i?94:24})`}><rect x="-44" y="-15" width="88" height="30" fill="currentColor" fill-opacity={i===2?.32:.08} rx="6"/><text>{v}</text></g>)}
  </> : slug==='overlayfs' ? <>
-   {[2,1,0].map(i=><path transform={`translate(140 ${36+26*i})`} d="M-82 0 0-30 82 0 0 30Z" fill="currentColor" fill-opacity={i?.1:.3}/>)}
+   <defs>
+     <linearGradient id="plate" x1="0" y1=".2" x2=".85" y2=".85">
+       <stop stop-color="#a6eaff"/><stop offset=".52" stop-color="#8499ff"/><stop offset="1" stop-color="#5347ff"/>
+     </linearGradient>
+   </defs>
+   <path d="M59 26v75m162-75v75m-81-36v75" stroke-dasharray="2 5" opacity=".5"/>
+   {[2,1,0].map(i=><g transform={`translate(140 ${29+33*i})`}>
+      <g class="slice" style={`--shift:${(i-1)*15}px`}>
+        <path d="M-81 0v7L0 46 81 7V0" fill="#4547c6" stroke="#b8bcff"/>
+        <path d="M-81 0 0-39 81 0 0 39Z" fill="url(#plate)" stroke="#c1e3ff"/>
+        <path d="M0 39v7M-72 8l7 3m5 2 4 2" stroke="white"/>
+        {i===0&&<path d="M-54-13 27 26M-27-26 54 13M-54 13 27-26M-27 26 54-13" stroke-width="1" stroke="white" opacity=".6"/>}
+      </g>
+   </g>)}
+ </> : topic==='kafka' ? <>
+   {[0,1,2].map(i=><g transform={`translate(53 ${20+i*43})`}>
+     <text x="-23" y="14">P{i}</text>
+     {[0,1,2,3,4,5].map(j=><g transform={`translate(${j*32} 0)`}>
+       <g class="event" style={`--n:${j+i}`}>
+         <rect width="27" height="27" rx="5" fill="currentColor" fill-opacity={i===1||j<4?1:.06}/>
+         <text class={i===1||j<4?'white':''} x="13" y="14">{j}</text>
+       </g>
+     </g>)}
+   </g>)}
+ </> : slug==='service' ? <>
+   <path d="M140 26V43Q140 55 128 55H82Q70 55 70 67V85M140 26V43Q140 55 152 55H198Q210 55 210 67V85" stroke="#af9fea" stroke-width="2.5"/>
+   <path class="route" d="M140 26V43Q140 55 152 55H198Q210 55 210 67V85" pathLength="1"/>
+   <rect x="87" y="-9" width="106" height="36" rx="10" fill="currentColor"/>
+   <text x="140" y="10" class="white">orders:80</text>
+   {[70,210].map((x,i)=><g transform={`translate(${x} 107)`}>
+     <rect x="-42" y="-26" width="84" height="52" rx="12" fill="white" stroke="#d7cdf8"/>
+     <path transform="translate(-15 0)" d="M-13-7 0-14 13-7V7L0 14-13 7ZM-13-7 0 0 13-7M0 0V14" fill={i?'#c5b6ff':'#edeaff'}/>
+     <text x="16" y="1">P{i?5:2}</text>
+     <circle cx="31" cy="-16" r="3" fill="#14b484" stroke="none"/>
+   </g>)}
  </> : slug==='bridge'||slug==='port-publishing' ? <>
-   <path d="M76 46v44h128V46"/><rect x="92" y="77" width="96" height="26" rx="6" fill="#172736"/>
+   <path d="M76 46v44h128V46"/><path class="route" pathLength="1" d="M76 46v44h128V46"/><rect x="92" y="77" width="96" height="26" rx="6" fill="var(--canvas)"/>
    <text x="140" y="90">{slug==='bridge'?'bridge':'NAT'}</text>
    {(slug==='bridge'?['web','db']:['8080','80']).map((v,i)=><g transform={`translate(${76+128*i} 31)`}><rect x="-40" y="-15" width="80" height="30" rx="6" fill="currentColor" fill-opacity=".12"/><text>{v}</text></g>)}
  </> : topic==='kubernetes' ? <>
    <path d="M54 9h20l7 7v27l-4-3-4 3-5-3-5 3-5-3-4 3ZM74 9v8h7M59 22h13m-13 5h8m-8 5h15" stroke-linecap="round"/>
-   <path d="M87 26h35l-6-5m6 5-6 5"/>
+   <path class="route" pathLength="1" d="M87 26h35"/><path d="M87 26h35l-6-5m6 5-6 5"/>
    <rect x="128" y="10" width="92" height="32" rx="9" fill="currentColor" fill-opacity=".1"/>
    <text x="174" y="26">orders:80</text>
-   {slug==='service' ?
-     <path d="M174 42v15H78v13m-5-6 5 6 5-6M174 57h28v13m-5-6 5 6 5-6"/> :
-     <path d="M174 42v15h-34v13m-5-6 5 6 5-6M174 57h52v13m-5-6 5 6 5-6"/>}
-   {(slug==='service' ? [78,202] : [54,140,226]).map((x,i)=>
-     <g transform={`translate(${x} 94)`} color={slug!=='service'&&i===0?'#ff827a':undefined}>
+   <path d="M174 42v15h-34v13m-5-6 5 6 5-6M174 57h52v13m-5-6 5 6 5-6"/>
+   {[54,140,226].map((x,i)=>
+     <g transform={`translate(${x} 94)`} color={i===0?'#ff827a':undefined}>
        <rect x="-36" y="-18" width="72" height="36" rx="5" fill="currentColor" fill-opacity=".075"/>
        <path d="M-36 12h72M-30 15h6m45 0h9"/>
-       {slug!=='service'&&i===0 ? <path d="M-6-9 6 3m0-12L-6 3" stroke-width="2.6"/> :
-         (slug==='service' ? [0] : [-16,16]).map(dx=>
+       {i===0 ? <path d="M-6-9 6 3m0-12L-6 3" stroke-width="2.6"/> :
+         [-16,16].map(dx=>
            <path transform={`translate(${dx} -3)`} fill="currentColor" fill-opacity=".1" d="M-10-5 0-10 10-5V6L0 11-10 6ZM-10-5 0 0 10-5M0 0v11M-5-7.5 5-2.5v4"/>)}
      </g>)}
  </> : <>

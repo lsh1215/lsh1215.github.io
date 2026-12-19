@@ -3,7 +3,7 @@ import './redis.css';
 
 const players = [...'ABCDEF'].map((name, i) => ({ name, score: 10 * (i + 1) }));
 const guest = { name: 'G', score: 37 };
-const colors = ['#83baff', '#c6a7ff', '#7fddc5', 'var(--tone)', '#e3b2e3', '#98b6ff'];
+const colors = ['#4283e8', '#9d65dd', '#15a68f', 'var(--tone)', '#ce6fc8', '#6479cd'];
 
 function Pilot({ name }: { name: string }) {
   const i = name.charCodeAt(0) - 65;

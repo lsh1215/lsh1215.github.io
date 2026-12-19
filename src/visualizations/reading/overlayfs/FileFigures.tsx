@@ -158,7 +158,7 @@ export function Lookup() {
     <figure className="ofs-plate ofs-lookup">
       <div className="ofs-pair">
         {[false, true].map((hidden) => {
-          const accent = hidden ? '#ff968b' : '#7dc6ff';
+          const accent = hidden ? 'var(--viz-red)' : 'var(--viz-blue)';
           return (
             <div key={String(hidden)}>
               <b>{hidden ? 'A에서 삭제한 뒤' : '처음 실행한 A'}</b>
@@ -172,13 +172,13 @@ export function Lookup() {
                   hidden ? '위쪽의 삭제 표시에서 조회가 끝납니다.' : '위쪽이 비어 아래쪽 파일을 찾습니다.'
                 }
               >
-                <path d="M32 17V139" stroke="#445165" strokeDasharray="4 4" />
+                <path d="M32 17V139" stroke="var(--viz-edge)" strokeDasharray="4 4" />
                 <path d={hidden ? 'M32 17V77H60' : 'M32 17V139H60'} stroke={accent} />
                 {!hidden && <path d="M32 77H60M54 71L60 77L54 83" stroke={accent} />}
                 <path d={hidden ? 'M54 71L60 77L54 83' : 'M54 133L60 139L54 145'} stroke={accent} />
-                <circle cx="32" cy="17" r="9" fill="#161e28" stroke={accent} />
+                <circle cx="32" cy="17" r="9" fill="var(--paper)" stroke={accent} />
                 <path d="M39 24L45 30" strokeWidth="3" stroke={accent} />
-                <text x="66" y="23" fill="#dbe7f6" fontSize="17">
+                <text x="66" y="23" fill="var(--viz-text)" fontSize="17">
                   /app/color
                 </text>
                 <g transform="translate(66 52)">
@@ -186,30 +186,30 @@ export function Lookup() {
                     width="197"
                     height="49"
                     rx="8"
-                    stroke={hidden ? accent : '#66758a'}
+                    stroke={hidden ? accent : 'var(--viz-wire)'}
                     strokeDasharray={hidden ? undefined : '5 4'}
-                    fill={hidden ? '#351f27' : '#171d26'}
+                    fill={hidden ? 'var(--viz-red-bg)' : 'var(--paper)'}
                   />
-                  <text x="12" y="30" fill="#ccd7e3" fontSize="16">
+                  <text x="12" y="30" fill="var(--viz-text)" fontSize="16">
                     위쪽
                   </text>
                   {hidden && (
                     <>
                       <circle cx="78" cy="24" r="11" fill={accent} />
-                      <path d="M72 24H84" stroke="#351f27" strokeWidth="3" />
+                      <path d="M72 24H84" stroke="var(--viz-red-bg)" strokeWidth="3" />
                     </>
                   )}
-                  <text x="100" y="30" fill={hidden ? accent : '#bcc7d5'} fontSize="16">
+                  <text x="100" y="30" fill={hidden ? accent : 'var(--soft)'} fontSize="16">
                     {hidden ? 'whiteout' : '비어 있음'}
                   </text>
                 </g>
                 <g transform="translate(66 116)">
-                  <rect width="197" height="46" rx="8" stroke="#5589be" fill="#182b40" />
-                  <text x="12" y="29" fill="#ccd7e3" fontSize="16">
+                  <rect width="197" height="46" rx="8" stroke="var(--viz-blue)" fill="var(--viz-blue-bg)" />
+                  <text x="12" y="29" fill="var(--viz-text)" fontSize="16">
                     아래쪽
                   </text>
-                  <path d="M81 11H94L100 17V35H81ZM94 11V17H100M85 23H96M85 28H93" stroke="#8fcfff" />
-                  <text x="111" y="29" fill="#8fcfff" fontSize="17">
+                  <path d="M81 11H94L100 17V35H81ZM94 11V17H100M85 23H96M85 28H93" stroke="var(--viz-blue)" />
+                  <text x="111" y="29" fill="var(--viz-blue)" fontSize="17">
                     blue
                   </text>
                 </g>
@@ -241,16 +241,16 @@ export function VolumeMount() {
         <div className="ofs-device">
           <svg
             viewBox="0 0 90 74"
-            stroke={mounted ? '#7dc6ff' : '#708197'}
+            stroke={mounted ? 'var(--viz-blue)' : 'var(--viz-wire)'}
             strokeLinejoin="round"
             fill="none"
             strokeWidth="1.8"
             aria-hidden="true"
           >
             <g key={step} className="ofs-box" strokeDasharray={mounted ? undefined : '4 4'}>
-              <path d="M5 20L64 5L85 16L26 32Z" fill="#25384f" />
-              <path d="M5 20L26 32V70L5 58Z" fill="#182639" />
-              <path d="M26 32L85 16V54L26 70Z" fill="#1c2e43" />
+              <path d="M5 20L64 5L85 16L26 32Z" fill="var(--viz-blue-bg)" />
+              <path d="M5 20L26 32V70L5 58Z" fill="var(--viz-blue-depth)" />
+              <path d="M26 32L85 16V54L26 70Z" fill="var(--viz-blue-bg)" />
               {mounted && (
                 <path d="M16 28V62M10 37L21 43M10 46L21 52M35 36V61M45 33V58M55 30V55M65 28V53M75 25V50" />
               )}
@@ -278,7 +278,7 @@ export function VolumeMount() {
                 key={step}
                 className="ofs-transfer"
                 d={step === 0 ? 'M0 9H100' : 'M100 9H0'}
-                stroke="#5ce3bf"
+                stroke="var(--viz-green)"
                 strokeWidth="6"
               />
             )}
@@ -288,12 +288,12 @@ export function VolumeMount() {
           </svg>
         </div>
         <div className="ofs-device">
-          <svg viewBox="0 0 90 74" fill="#153632" stroke="#5ce3bf" strokeWidth="1.7" aria-hidden="true">
+          <svg viewBox="0 0 90 74" fill="var(--viz-green-bg)" stroke="var(--viz-green)" strokeWidth="1.7" aria-hidden="true">
             {[45, 29, 13].map((y) => (
               <g key={y} transform={'translate(45 ' + y + ')'}>
                 <path d="M-34 0V16A34 10 0 0 0 34 16V0" />
-                <ellipse rx="34" ry="10" fill="#215149" />
-                <circle cx="-21" cy="14" r="1.6" fill="#5ce3bf" />
+                <ellipse rx="34" ry="10" fill="#a4e8da" />
+                <circle cx="-21" cy="14" r="1.6" fill="var(--viz-green)" />
               </g>
             ))}
           </svg>

@@ -42,7 +42,6 @@
   width: 100%;
   max-width: 500px;
   justify-self: center;
-  background: radial-gradient(ellipse at 36% 50%, #152435, transparent 69%);
 }
 .ls-base,
 .ls-upper,
@@ -96,40 +95,41 @@
 }
 .ls-result > div:first-child {
   width: 100%;
-  color: #c5d1e0;
+  color: var(--soft);
   font-size: 14px;
 }
 .ls-result span {
-  color: #94a7bc;
+  color: var(--soft);
   font:
     13px ui-monospace,
     monospace;
 }
 .ls-result > div + div {
   flex: 1;
-  background: #18212b;
+  background: var(--surface);
+  border: 1px solid var(--line);
   padding: 10px 14px;
   border-radius: 8px;
 }
 .ls-result strong {
-  color: #7abfff;
+  color: var(--viz-blue);
   font-size: 16px;
 }
 .ls-controls button {
-  border: 1px solid #3b4858;
+  border: 1px solid var(--viz-edge);
   border-radius: 8px;
   min-height: 42px;
   flex: 1;
-  color: #d0dbe8;
+  color: var(--soft);
   font-weight: 600;
 }
 .ls-controls button:is(:hover, [aria-pressed='true']) {
   color: var(--tone);
-  background: #1d3044;
+  background: var(--viz-blue-bg);
   border-color: var(--tone);
 }
 .ls-stack figcaption {
-  color: #bdc9d8;
+  color: var(--soft);
   margin-top: 14px;
   min-height: 3.2em;
 }
@@ -183,7 +183,7 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 5px 9px;
-  color: #bdc9d8;
+  color: var(--soft);
   font:
     clamp(12px, 4.2cqi, 14px) ui-monospace,
     monospace;
@@ -191,7 +191,7 @@
 .ls-lines button:is(:hover, [aria-pressed='true']) {
   border-color: var(--tone);
   color: var(--tone);
-  background: #1a2b3d;
+  background: var(--viz-blue-bg);
 }
 @container (min-width:568px) {
   .ls-demo {

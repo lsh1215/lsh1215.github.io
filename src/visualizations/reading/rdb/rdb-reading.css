@@ -34,9 +34,9 @@
 }
 .rdbr-switch {
   padding: 3px;
-  border: 1px solid #344152;
-  background: #151c25;
-  border-radius: 10px;
+  border: 1px solid var(--viz-edge);
+  background: var(--surface);
+  border-radius: 17px;
 }
 .rdbr-switch button {
   flex: 1;
@@ -45,10 +45,10 @@
   padding: 6px 15px;
   min-height: 36px;
   font-weight: 600;
-  color: #b6c3d5;
+  color: var(--soft);
 }
 .rdbr-switch button:is(:hover, [aria-pressed='true']) {
-  background: #183832;
+  background: var(--tint);
   color: var(--tone);
 }
 .rdbr-play {
@@ -167,17 +167,17 @@
   display: grid;
   place-items: center;
   min-height: 46px;
-  background: #1b2330;
-  border: 1px solid #39495d;
+  background: var(--paper);
+  border: 1px solid var(--viz-edge);
   border-radius: 6px;
-  color: #b1bdcd;
+  color: var(--soft);
   font-size: 16px;
   font-weight: 600;
 }
 .rdbr-keys span[data-hit='true'] {
   color: var(--tone);
-  background: #12342f;
-  border-color: #409c88;
+  background: var(--tint);
+  border-color: var(--viz-green);
 }
 .rdbr-compound > div + div {
   margin-top: 18px;
@@ -190,7 +190,7 @@
     margin-block: 18px;
   }
   .rdbr-pair > div + div {
-    border-top: 1px dashed #344152;
+    border-top: 1px dashed var(--viz-edge);
     padding-top: 15px;
   }
   .rdbr-switch button {

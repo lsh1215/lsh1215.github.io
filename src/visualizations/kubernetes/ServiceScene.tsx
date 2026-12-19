@@ -3,23 +3,24 @@ import { serviceState, type PodSettings } from './service-model';
 import './service-scene.css';
 
 const initial: PodSettings = { matches: true, ready: true, replaced: false };
-const duration = 3400;
+const travelMs = 2600;
+const cycleMs = travelMs + 900; // Hold the receipt checkmark before the next connection.
 
 function Bill() {
   return (
     <svg className="delivery-bill" viewBox="0 0 56 70" fill="none" aria-hidden="true">
       <path
         d="M5 3H38L51 16V66L44 61L36 66L28 61L20 66L12 61L5 66Z"
-        fill="#232936"
-        stroke="#b9c4d4"
+        fill="var(--surface)"
+        stroke="var(--soft)"
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <path d="M38 3V16H51" stroke="#b9c4d4" strokeWidth="1.6" />
+      <path d="M38 3V16H51" stroke="var(--soft)" strokeWidth="1.6" />
       <path d="M13 15H28M13 21H22" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
       <path
         d="M13 31H30M39 31H43M13 37H25M39 37H43M13 43H43"
-        stroke="#a9b4c5"
+        stroke="var(--soft)"
         strokeWidth="1.6"
         strokeLinecap="round"
       />
@@ -64,10 +65,10 @@ function Pod({
         </g>
         {received && (
           <g className="delivery-received">
-            <circle cx="65" cy="56" r="12" fill="currentColor" stroke="#191e29" strokeWidth="2" />
+            <circle cx="65" cy="56" r="12" fill="currentColor" stroke="var(--surface)" strokeWidth="2" />
             <path
               d="M60 56L64 60L70 52"
-              stroke="#101319"
+              stroke="var(--paper)"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -109,7 +110,7 @@ function Wire({
       {base && (
         <path
           {...route}
-          stroke={disabled ? '#424956' : '#686e88'}
+          stroke={disabled ? 'var(--viz-edge)' : 'var(--viz-wire)'}
           strokeWidth="2"
           strokeDasharray={disabled ? '2 4' : undefined}
         />
@@ -129,7 +130,7 @@ function Wire({
               />
               <path
                 {...route}
-                stroke="#f2edff"
+                stroke="var(--ink)"
                 strokeWidth="7"
                 strokeDasharray="0.5 200"
                 strokeDashoffset={-progress}
@@ -144,10 +145,11 @@ function Wire({
 
 export default function ServiceScene() {
   const [settings, setSettings] = useState(initial);
-  const [order, setOrder] = useState(1);
-  const [progress, setProgress] = useState(0);
-  const [start, setStart] = useState<number | null>(null);
-  const playing = start !== null;
+  const [elapsed, setElapsed] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const order = Math.floor(elapsed / cycleMs) + 1;
+  const progress = Math.min(100, ((elapsed % cycleMs) / travelMs) * 100);
   const { matches, ready, replaced } = settings;
   const { pod, addresses, target } = serviceState(settings, order);
   const done = progress === 100;
@@ -163,8 +165,13 @@ export default function ServiceScene() {
     const observer = new ResizeObserver(([entry]) => {
       if (entry.contentRect.width) setWidth(entry.contentRect.width);
     });
+    const viewport = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     observer.observe(svg);
-    return () => observer.disconnect();
+    viewport.observe(svg);
+    return () => {
+      observer.disconnect();
+      viewport.disconnect();
+    };
   }, []);
   const middle = width / 2;
   const branch = (sign: number) => {
@@ -175,37 +182,44 @@ export default function ServiceScene() {
   const right = branch(1);
 
   useEffect(() => {
-    if (start === null) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPlaying(!reduced.matches);
+    const pauseIfReduced = () => {
+      if (reduced.matches) setPlaying(false);
+    };
+    reduced.addEventListener('change', pauseIfReduced);
+    return () => reduced.removeEventListener('change', pauseIfReduced);
+  }, []);
+
+  useEffect(() => {
+    if (!playing || !visible) return;
     let frame: number;
+    let previous = performance.now();
     function advance(now: number) {
-      if (start === null) return;
-      const value = Math.max(0, ((now - start) / duration) * 100);
-      setProgress(Math.min(value, 100));
-      if (value < 100) frame = requestAnimationFrame(advance);
-      else setStart(null);
+      // Don't skip orders when the browser resumes a background tab.
+      const delta = Math.max(0, Math.min(now - previous, 100));
+      previous = now;
+      setElapsed((time) => time + delta);
+      frame = requestAnimationFrame(advance);
     }
     frame = requestAnimationFrame(advance);
     return () => cancelAnimationFrame(frame);
-  }, [start]);
+  }, [playing, visible]);
 
   function seek(value: number) {
-    setStart(null);
-    setProgress(value);
+    setPlaying(false);
+    setElapsed((order - 1) * cycleMs + (value / 100) * travelMs);
   }
 
   function configure(next: PodSettings) {
-    seek(0);
-    setOrder(1);
+    // A connection already routed to a Pod cannot move to another one.
+    if (routed) setElapsed(order * cycleMs);
     setSettings(next);
   }
 
-  function send(from: number) {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      seek(100);
-      return;
-    }
-    setProgress(from);
-    setStart(performance.now() - (from / 100) * duration);
+  function reset() {
+    setElapsed(0);
+    setSettings(initial);
   }
 
   const caption = done
@@ -219,30 +233,19 @@ export default function ServiceScene() {
           : `지금 주문을 보내면 ${eligible === 2 ? '두 Pod 중 하나가' : 'P2만'} 받습니다.`;
 
   return (
-    <section className="order-delivery" aria-label="Service가 주문을 전달하는 과정">
+    <section id="figure" className="order-delivery" aria-label="Service가 주문을 전달하는 과정">
       <div className="delivery-tools">
         <button
           type="button"
           className="delivery-action"
-          onClick={() => (playing ? setStart(null) : send(done ? 0 : progress))}
+          onClick={() => setPlaying(!playing)}
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
             <path d={playing ? 'M2 1H5V13H2ZM9 1H12V13H9Z' : 'M2 1L13 7L2 13Z'} />
           </svg>
-          {playing ? '일시 정지' : done ? '다시 보기' : progress ? '계속' : '주문 1건 보내기'}
+          {playing ? '일시 정지' : '연속 재생'}
         </button>
-        {done && (
-          <button
-            type="button"
-            onClick={() => {
-              setOrder(order + 1);
-              send(0);
-            }}
-          >
-            다음 주문
-          </button>
-        )}
-        <button type="button" className="delivery-reset" onClick={() => configure(initial)}>
+        <button type="button" className="delivery-reset" onClick={reset}>
           초기화
         </button>
       </div>
@@ -302,7 +305,7 @@ export default function ServiceScene() {
           aria-valuetext={caption}
           onChange={(event) => seek(+event.target.value)}
         />
-        <div role="status">{caption}</div>
+        <div aria-live={playing ? 'off' : 'polite'}>{caption}</div>
       </div>
       <div className="delivery-config">
         <b>P{pod} 설정</b>
@@ -310,14 +313,14 @@ export default function ServiceScene() {
           <button
             type="button"
             aria-pressed={matches}
-            onClick={() => configure({ ...settings, matches: true })}
+            onClick={() => !matches && configure({ ...settings, matches: true })}
           >
             app=orders
           </button>
           <button
             type="button"
             aria-pressed={!matches}
-            onClick={() => configure({ ...settings, matches: false })}
+            onClick={() => matches && configure({ ...settings, matches: false })}
           >
             app=job
           </button>

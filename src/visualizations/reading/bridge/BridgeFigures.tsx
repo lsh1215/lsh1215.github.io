@@ -2,7 +2,7 @@ import { useState } from 'react';
 import './bridge.css';
 
 function Loopback({ db, active }: { db: boolean; active: boolean }) {
-  const color = db ? '#76decc' : '#8ebfff';
+  const color = db ? 'var(--viz-green)' : 'var(--viz-blue)';
   return (
     <svg
       viewBox="0 0 290 121"
@@ -18,39 +18,39 @@ function Loopback({ db, active }: { db: boolean; active: boolean }) {
         width="288"
         height="119"
         rx="13"
-        fill={db ? '#122427' : '#152232'}
+        fill={db ? 'var(--viz-green-bg)' : 'var(--viz-blue-bg)'}
         stroke={color}
         strokeDasharray="4 4"
       />
       <text x="18" y="24" textAnchor="start" fill={color} fontWeight="680" fontSize="16">
         {db ? 'db' : 'web'}
       </text>
-      <text x="272" y="24" textAnchor="end" fill="#bfccda" fontSize="14">
+      <text x="272" y="24" textAnchor="end" fill="var(--soft)" fontSize="14">
         net:[{db ? '4026533912' : '4026533642'}]
       </text>
-      <rect x="181" y="39" width="97" height="65" rx="8" fill="#19212c" stroke="#52647a" />
-      <text x="229" y="64" fill="#b8c7d9" fontSize="14">
+      <rect x="181" y="39" width="97" height="65" rx="8" fill="var(--paper)" stroke="var(--viz-wire)" />
+      <text x="229" y="64" fill="var(--soft)" fontSize="14">
         {db ? 'httpd' : 'Nginx'}
       </text>
-      <text x="229" y="88" fill="#f2f5fc" fontSize="18" fontWeight="620">
+      <text x="229" y="88" fill="var(--ink)" fontSize="18" fontWeight="620">
         {db ? '5432' : '80'}
       </text>
       <g opacity={active ? 1 : 0.42}>
         <path d="M85 72H99a20 20 0 1 1 40 0a20 20 0 0 1-40 0M139 72H173" stroke={color} strokeWidth="2" />
         <path d="M111 46l8 6-8 6" stroke={color} strokeWidth="2" />
-        <text x="119" y="77" fill="#ecf2fb" fontSize="15">
+        <text x="119" y="77" fill="var(--ink)" fontSize="15">
           lo
         </text>
       </g>
       {active && (
         <g key="request" className="brg-wget">
-          <rect x="13" y="51" width="72" height="42" rx="8" fill="#293e54" stroke={color} />
-          <text x="49" y="77" fill="#fff" fontSize="16" fontWeight="600">
+          <rect x="13" y="51" width="72" height="42" rx="8" fill="var(--viz-blue-bg)" stroke={color} />
+          <text x="49" y="77" fill="var(--ink)" fontSize="16" fontWeight="600">
             wget
           </text>
           <path
             d={db ? 'M166 65L174 72L166 79' : 'M158 65L172 79M158 79L172 65'}
-            stroke={db ? color : '#ff9e88'}
+            stroke={db ? color : 'var(--viz-red)'}
             strokeWidth="3"
           />
         </g>
@@ -63,7 +63,7 @@ export function Localhost() {
   const [shared, share] = useState(false);
   return (
     <figure className="brg-figure brg-local" data-shared={shared}>
-      <strong>어디서 127.0.0.1:5432를 열까요?</strong>
+      <strong>네임스페이스별 127.0.0.1:5432 접속 결과</strong>
       <div className="brg-tabs" role="group" aria-label="wget을 실행할 컨테이너">
         <button type="button" aria-pressed={!shared} onClick={() => share(false)}>
           web
@@ -88,7 +88,7 @@ export function Localhost() {
 export function RouteMatch() {
   return (
     <figure className="brg-figure brg-route">
-      <strong>어느 주소까지 eth0로 보낼까?</strong>
+      <strong>eth0의 라우팅 범위와 목적지 IP</strong>
       <div className="brg-octets">
         {['경로', '목적지'].map((label, i) => (
           <div key={label}>
@@ -114,7 +114,7 @@ export function RouteMatch() {
 
 export function AfterDisconnect() {
   const [off, disconnect] = useState(false);
-  const color = off ? '#ffa18c' : '#6de1c4';
+  const color = off ? 'var(--viz-red)' : 'var(--viz-green)';
   return (
     <figure className="brg-figure brg-disconnect" data-off={off}>
       <strong>db의 브리지 연결만 바꾸기</strong>
@@ -141,35 +141,35 @@ export function AfterDisconnect() {
             width="151"
             height="155"
             rx="15"
-            fill="#15292c"
-            stroke="#5dada3"
+            fill="var(--viz-green-bg)"
+            stroke="var(--viz-green)"
             strokeDasharray="5 4"
           />
-          <text x="226" y="26" fill="#8be3d0" fontSize="16">
+          <text x="226" y="26" fill="var(--viz-green)" fontSize="16">
             db
           </text>
-          <rect x="181" y="48" width="94" height="44" rx="9" fill="#1d3937" stroke="#65c7ad" />
-          <text x="228" y="76" fill="#eef7f8" fontSize="17">
+          <rect x="181" y="48" width="94" height="44" rx="9" fill="var(--viz-green-bg)" stroke="var(--viz-green)" />
+          <text x="228" y="76" fill="var(--ink)" fontSize="17">
             5432
           </text>
-          <path d="M248 93v19a20 20 0 0 1-40 0V98m-6 7 6-7 6 7" stroke="#6de1c4" strokeWidth="2.5" />
-          <text x="228" y="121" fontSize="15" fill="#a8f4da">
+          <path d="M248 93v19a20 20 0 0 1-40 0V98m-6 7 6-7 6 7" stroke="var(--viz-green)" strokeWidth="2.5" />
+          <text x="228" y="121" fontSize="15" fill="var(--viz-green)">
             lo
           </text>
-          <path d="M6 54L12 46H76L82 54V93H6Z" fill="#29384a" stroke="#7490b3" />
-          <path d="M6 54H82M15 86h4m6 0h4" stroke="#9ccaff" strokeWidth="2" />
-          <text x="44" y="75" fill="#ebf3ff" fontSize="15">
+          <path d="M6 54L12 46H76L82 54V93H6Z" fill="var(--viz-slate)" stroke="var(--viz-wire)" />
+          <path d="M6 54H82M15 86h4m6 0h4" stroke="var(--viz-blue)" strokeWidth="2" />
+          <text x="44" y="75" fill="var(--ink)" fontSize="15">
             브리지
           </text>
           <g stroke={color} strokeWidth="2">
             <path d="M82 70H102M150 70H180" />
             <g className="brg-plug">
               <path d="M99 70h18m13-4h5m-5 8h5" />
-              <path d="M115 61h15v18h-15Z" fill="#203041" />
+              <path d="M115 61h15v18h-15Z" fill="var(--viz-slate)" />
             </g>
             <g className="brg-socket">
               <path d="M150 70h-5" />
-              <path d="M136 61h13v18h-13Z" fill="#203041" />
+              <path d="M136 61h13v18h-13Z" fill="var(--viz-slate)" />
             </g>
           </g>
           <text x="76" y="122" fontSize="14" fill={color}>

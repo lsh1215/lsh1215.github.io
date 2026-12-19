@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import './port-figures.css';
 
-const blue = '#80c2ff';
-const coral = '#ff9c8b';
+const blue = 'var(--viz-blue)';
+const coral = 'var(--viz-red)';
 const mint = 'var(--tone)';
-const pale = '#becde0';
+const pale = 'var(--soft)';
 
 type Icon = 'image' | 'shell' | 'host' | 'switch' | 'api';
 
@@ -14,8 +14,8 @@ function Device({ kind }: { kind: Icon }) {
       <g stroke={blue}>
         {[14, 7, 0].map((y) => (
           <g transform={'translate(0 ' + y + ')'} key={y}>
-            <path d="M-23 -8 0 -20 23 -8 0 4Z" fill="#254463" />
-            <path d="M-23 -8v4L0 8V4ZM0 4 23 -8v4L0 8Z" fill="#18283a" />
+            <path d="M-23 -8 0 -20 23 -8 0 4Z" fill="var(--viz-blue-depth)" />
+            <path d="M-23 -8v4L0 8V4ZM0 4 23 -8v4L0 8Z" fill="var(--viz-blue-depth)" />
           </g>
         ))}
         <path d="M-9 -9 0 -14 9 -9 0 -4Z" fill={blue} />
@@ -24,11 +24,11 @@ function Device({ kind }: { kind: Icon }) {
   }
   if (kind === 'switch' || kind === 'api') {
     return (
-      <g stroke={kind === 'api' ? '#c5aeff' : mint}>
-        <path d="M-24 -6l8 -11h32l8 11" fill="#243140" />
+      <g stroke={kind === 'api' ? 'var(--viz-violet)' : mint}>
+        <path d="M-24 -6l8 -11h32l8 11" fill="var(--viz-slate)" />
         {[-6, 7].map((y) => (
           <g key={y} transform={'translate(0 ' + y + ')'}>
-            <rect x="-24" y="0" width="48" height="12" rx="3" fill="#18232e" />
+            <rect x="-24" y="0" width="48" height="12" rx="3" fill="var(--paper)" />
             <path d="M-18 6h4m4 0h2 M5 4v4m4 -4v4m4 -4v4m4 -4v4" strokeWidth="2" />
           </g>
         ))}
@@ -39,10 +39,10 @@ function Device({ kind }: { kind: Icon }) {
   const host = kind === 'host';
   return (
     <g stroke={host ? blue : mint}>
-      <rect x="-23" y="-17" width="46" height="32" rx="4" fill="#1b2a3c" />
+      <rect x="-23" y="-17" width="46" height="32" rx="4" fill="var(--viz-blue-bg)" />
       <path d="M-22 -9h44M-17 -13h1m4 0h1m4 0h1" />
       <path d="M-14 -2l6 5 -6 5m11 -1H7" strokeWidth="2.4" />
-      {host && <path d="M-23 15h46l6 4v2h-58v-2ZM-6 18H6" fill="#2b425d" />}
+      {host && <path d="M-23 15h46l6 4v2h-58v-2ZM-6 18H6" fill="var(--viz-blue-depth)" />}
     </g>
   );
 }
@@ -98,8 +98,8 @@ function BindingMap({ compact, all, time }: { compact: boolean; all: boolean; ti
       fontSize={compact ? 14 : 15}
       textAnchor="middle"
     >
-      <rect x="2" y="142" width={w - 4} height="210" rx="16" fill="#151f29" stroke="#374657" />
-      <path d={'M' + mid + ' 8V260'} stroke="#3b4555" strokeDasharray="2 6" />
+      <rect x="2" y="142" width={w - 4} height="210" rx="16" fill="var(--surface)" stroke="var(--viz-edge)" />
+      <path d={'M' + mid + ' 8V260'} stroke="var(--viz-edge)" strokeDasharray="2 6" />
       {[true, false].map((host) => {
         const accepted = !host || all;
         const checked = time >= 2;
@@ -119,13 +119,13 @@ function BindingMap({ compact, all, time }: { compact: boolean; all: boolean; ti
             <g transform="translate(0 21)">
               <Device kind={host ? 'host' : 'shell'} />
             </g>
-            <text y="64" fill="#eff6ff" fontWeight="650">
+            <text y="64" fill="var(--ink)" fontWeight="650">
               {host ? '호스트 · curl' : '컨테이너 · wget'}
             </text>
             <text y="86" fill={source}>
               {host ? '127.0.0.1:8080' : '127.0.0.1:80'}
             </text>
-            <path d="M0 98V258" stroke="#43556a" strokeWidth="3" />
+            <path d="M0 98V258" stroke="var(--viz-edge)" strokeWidth="3" />
             <path
               d="M0 98V258"
               stroke={active}
@@ -135,7 +135,7 @@ function BindingMap({ compact, all, time }: { compact: boolean; all: boolean; ti
               strokeDashoffset={Math.max(0, (258 - y) / 160) * (checked ? 0 : 1)}
             />
             <path d="M-5 133l5 5 5 -5" stroke={source} strokeWidth="2.5" />
-            <rect x="-68" y="153" width="136" height="59" rx="10" fill="#101720" stroke={source} />
+            <rect x="-68" y="153" width="136" height="59" rx="10" fill="var(--paper)" stroke={source} />
             <text y="175" fill={pale}>
               {host ? '컨테이너 IP' : '루프백'}
             </text>
@@ -143,7 +143,7 @@ function BindingMap({ compact, all, time }: { compact: boolean; all: boolean; ti
               {host ? '172.20.0.3:80' : '127.0.0.1:80'}
             </text>
             <g transform="translate(0 261)">
-              <circle r="12" stroke={active} fill="#101720" />
+              <circle r="12" stroke={active} fill="var(--paper)" />
               <path
                 d={!checked ? 'M-4 0h8' : accepted ? 'M-5 0l4 4 7 -8' : 'M-4 -4l8 8m0 -8 -8 8'}
                 stroke={active}
@@ -157,7 +157,7 @@ function BindingMap({ compact, all, time }: { compact: boolean; all: boolean; ti
                 opacity={Math.min(1, Math.max(0, (Math.abs(y - 182) - 35) / 12))}
               >
                 <circle r="15" fill={active} opacity=".16" stroke="none" />
-                <rect x="-10" y="-7" width="20" height="14" rx="2" fill="#14212f" />
+                <rect x="-10" y="-7" width="20" height="14" rx="2" fill="var(--surface)" />
                 <path d="M-9 -6 0 1 9 -6" />
               </g>
             )}
@@ -167,7 +167,7 @@ function BindingMap({ compact, all, time }: { compact: boolean; all: boolean; ti
               height="29"
               y="103"
               rx="14"
-              fill="#101319"
+              fill="var(--paper)"
               stroke={active}
               visibility={!showResult ? 'hidden' : 'visible'}
             />
@@ -177,7 +177,7 @@ function BindingMap({ compact, all, time }: { compact: boolean; all: boolean; ti
           </g>
         );
       })}
-      <rect x="12" y="281" width={w - 24} height="60" rx="11" stroke={mint} fill="#142a30" />
+      <rect x="12" y="281" width={w - 24} height="60" rx="11" stroke={mint} fill="var(--viz-green-bg)" />
       <text x={mid} y="303" fill={pale}>
         컨테이너 안의 Nginx
       </text>
@@ -355,7 +355,7 @@ export function ReturnTrip() {
             y2="21"
           />
           {['0%', '50%', '100%'].map((x) => (
-            <circle key={x} cx={x} cy="21" r="4" fill="#101319" />
+            <circle key={x} cx={x} cy="21" r="4" fill="var(--paper)" />
           ))}
         </svg>
         <div
@@ -369,7 +369,7 @@ export function ReturnTrip() {
             viewBox="0 0 42 30"
             width="42"
             height="30"
-            fill="#121d29"
+            fill="var(--surface)"
             stroke="currentColor"
             strokeWidth="2"
             aria-hidden="true"

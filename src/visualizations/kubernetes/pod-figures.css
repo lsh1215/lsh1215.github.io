@@ -15,10 +15,10 @@
   text-wrap: pretty;
 }
 .split-row {
-  --load-color: #6ab3ff;
+  --load-color: var(--viz-blue);
 }
 .split-row:first-child {
-  --load-color: #ffbd72;
+  --load-color: var(--viz-orange);
   margin-bottom: 24px;
 }
 .split-head,
@@ -77,7 +77,7 @@
   align-items: center;
   gap: 16px;
   padding: 4px 12px;
-  color: #79bbff;
+  color: var(--viz-blue);
 }
 .uid-case + .uid-case {
   border-top: 1px solid var(--line);

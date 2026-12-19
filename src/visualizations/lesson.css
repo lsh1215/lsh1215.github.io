@@ -1,24 +1,25 @@
 .illustration {
-  --wire: #647489;
-  --quiet: #232b37;
-  --highlight: #ffb575;
-  --highlight-bg: #3d2a22;
+  --wire: #8491ab;
+  --quiet: #eaedf6;
+  --highlight: #aa450f;
+  --highlight-bg: #fff1dc;
   margin: 28px 0 34px;
   padding: 20px 24px 14px;
-  background: #141922;
+  background: white;
   border-radius: 12px;
   border: 1px solid var(--line);
   font-size: 15px;
-  color: #c5cfda;
+  color: #303b50;
   scroll-margin-top: 62px;
   font-variant-numeric: tabular-nums;
 }
 [data-slug='redis'] .illustration {
-  --highlight: #ffdb78;
-  --highlight-bg: #45391c;
+  --highlight: #995812;
+  --highlight-bg: #fff0d3;
 }
 .scene-image {
   max-width: 680px;
+  border-radius: 16px;
   margin: auto;
   display: grid;
   align-items: center;
@@ -56,7 +57,10 @@
 }
 .filmstrip .play {
   min-width: 66px;
-  color: var(--tone);
+  color: white;
+  background: var(--ink);
+  padding: 0 10px;
+  border-radius: 10px;
   font-weight: 650;
 }
 .filmstrip button:disabled {
@@ -103,9 +107,9 @@
 }
 .scene-options button {
   padding: 6px 11px;
-  border: 1px solid #343e4a;
+  border: 1px solid var(--line);
   font-weight: 550;
-  border-radius: 7px;
+  border-radius: 20px;
 }
 .scene-options button[aria-pressed='true'] {
   background: var(--tint);

@@ -2,8 +2,8 @@ import { useId, useState } from 'react';
 import './search.css';
 
 const titles = ['밤 바다 밤', '밤 산', '낮 바다', '낮 산'];
-const night = '#d1b5ff';
-const sea = '#6ce3dc';
+const night = 'var(--viz-violet)';
+const sea = 'var(--viz-green)';
 
 function Cover({ id, width }: { id: number; width: number }) {
   const sky = useId().replace(/:/g, '');
@@ -114,7 +114,7 @@ function Connections({ terms, hits, compact }: SearchState) {
               {word}
             </text>
             {!exists && (
-              <text x={x} y="67" fontSize="14" fill="#ffbd92">
+              <text x={x} y="67" fontSize="14" fill="var(--viz-orange)">
                 일치 없음
               </text>
             )}
@@ -143,15 +143,15 @@ function Connections({ terms, hits, compact }: SearchState) {
                 width={card}
                 height="136"
                 rx="9"
-                fill="#1a212d"
-                stroke={hit ? '#78859b' : '#444d5e'}
+                fill="var(--paper)"
+                stroke={hit ? 'var(--viz-wire)' : 'var(--viz-edge)'}
               />
               <Cover id={id} width={card} />
             </g>
-            <text y="104" fontSize={compact ? 15 : 17} fontWeight="650" fill={hit ? '#f6f8ff' : '#abb6c7'}>
+            <text y="104" fontSize={compact ? 15 : 17} fontWeight="650" fill={hit ? 'var(--ink)' : 'var(--soft)'}>
               {titles[id - 1]}
             </text>
-            <text y="125" fontSize="13" fill={hit ? '#8ee4cf' : '#ffbca1'}>
+            <text y="125" fontSize="13" fill={hit ? 'var(--viz-green)' : 'var(--viz-orange)'}>
               D{id} · {hit ? '일치' : '제외'}
             </text>
           </g>

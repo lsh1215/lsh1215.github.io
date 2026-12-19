@@ -3,11 +3,11 @@
   grid-template-columns: minmax(0, 1.4fr) minmax(290px, 1fr);
   margin: 25px 0 32px;
   border-radius: 16px;
-  border: 1px solid #353d49;
+  border: 1px solid var(--line);
   overflow: hidden;
   background: var(--surface);
   font-size: 15px;
-  --warning: #ffb273;
+  --warning: var(--viz-orange);
 }
 .concept .sheet {
   display: grid;
@@ -15,9 +15,9 @@
   min-width: 0;
   padding: 20px;
   background:
-    radial-gradient(circle, #ffffff0f 1px, transparent 1.3px) 50% 50%/15px 15px,
+    radial-gradient(circle, var(--viz-dot) 1px, transparent 1.3px) 50% 50%/15px 15px,
     radial-gradient(ellipse at center, color-mix(in srgb, var(--tone) 6%, transparent), transparent 75%),
-    #141920;
+    var(--paper);
 }
 .sheet svg {
   display: block;
@@ -32,14 +32,14 @@
   font-variant-numeric: tabular-nums;
 }
 .sheet .unit rect {
-  fill: #1c2430;
-  stroke: #536173;
+  fill: var(--paper);
+  stroke: var(--viz-wire);
   transition:
     fill 0.2s,
     stroke 0.2s;
 }
 .sheet .active rect {
-  fill: color-mix(in srgb, var(--tone) 14%, #151b22);
+  fill: color-mix(in srgb, var(--tone) 14%, var(--paper));
   stroke: var(--tone);
 }
 .sheet .active text,
@@ -47,7 +47,7 @@
   fill: var(--tone);
 }
 .sheet .warn rect {
-  fill: #39291e;
+  fill: var(--viz-orange-bg);
   stroke: var(--warning);
 }
 .sheet .warn text,
@@ -56,12 +56,12 @@
 }
 .sheet .unit .detail,
 .sheet .sub {
-  fill: #bdc9d8;
+  fill: var(--soft);
   font-weight: 500;
 }
 .sheet .wire,
 .sheet .route path {
-  stroke: #627287;
+  stroke: var(--viz-wire);
   stroke-width: 1.6;
   fill: none;
   stroke-linejoin: round;
@@ -137,8 +137,8 @@
   font-size: 14px;
   padding: 7px 12px;
   min-height: 38px;
-  background: #202630;
-  border: 1px solid #3b4553;
+  background: var(--surface);
+  border: 1px solid var(--viz-edge);
   border-radius: 8px;
   font-weight: 600;
 }
@@ -158,7 +158,7 @@
   cursor: default;
 }
 .finding {
-  border-top: 1px solid #343d49;
+  border-top: 1px solid var(--line);
   padding-top: 16px;
 }
 .finding strong {
@@ -168,7 +168,7 @@
 }
 .finding p {
   margin-top: 5px;
-  color: #d3dbe6;
+  color: var(--viz-text);
   line-height: 1.65;
 }
 .concept .assumption {

@@ -56,10 +56,10 @@ export function PageMap() {
           {tree ? (
             <path
               d="M166 64V72Q166 83 155 83H51Q40 83 40 94V111 M180 64V111 M194 64V72Q194 83 205 83H309Q320 83 320 94V111"
-              stroke="#697e95"
+              stroke="var(--viz-wire)"
             />
           ) : (
-            <text x="180" y="40" fontSize="16" fill="#bac8db">
+            <text x="180" y="40" fontSize="16" fill="var(--soft)">
               페이지 번호가 하나씩 늘어납니다
             </text>
           )}
@@ -69,7 +69,7 @@ export function PageMap() {
                 ? 'M80 145H139M85 140L80 145L85 150M134 140L139 145L134 150'
                 : 'M79 145H99M84 140L79 145L84 150M94 140L99 145L94 150'
             }
-            stroke="#889cb3"
+            stroke="var(--soft)"
           />
           <path
             d={link}
@@ -95,19 +95,19 @@ export function PageMap() {
         </g>
         {pages.map(({ id, prev, next }, i) => {
           const root = id === 3;
-          const color = root ? '#ffca80' : id === 1 ? '#93a8bf' : 'var(--tone)';
+          const color = root ? 'var(--viz-orange)' : id === 1 ? 'var(--soft)' : 'var(--tone)';
           const x = tree ? [40, 180, 180, 320][i] : [40, 133, 227, 320][i];
           const y = tree && root ? 4 : 115;
           return (
             <g key={id} className="rdbr-page" style={{ transform: `translate(${x}px, ${y}px)` }}>
-              <rect x="-35" y="5" rx="7" width="70" height="56" stroke={color} fill="#25333e" />
+              <rect x="-35" y="5" rx="7" width="70" height="56" stroke={color} fill="var(--viz-slate)" />
               <rect
                 x="-35"
                 rx="7"
                 width="70"
                 height="56"
                 stroke={color}
-                fill={root ? '#342c25' : id === 1 ? '#1a2635' : '#16332f'}
+                fill={root ? 'var(--viz-orange-bg)' : id === 1 ? 'var(--surface)' : 'var(--tint)'}
               />
               <path d="M-25 31H25M-24 39H-10M-24 46H-14M-5 39H24M-5 46H18" stroke={color} opacity=".62" />
               <text y="23" fill={color} fontSize="16" fontWeight="650">

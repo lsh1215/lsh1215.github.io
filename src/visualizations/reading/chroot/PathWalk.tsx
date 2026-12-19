@@ -22,9 +22,9 @@ const cases = [
 function Folder({ label }: { label: string }) {
   return (
     <g stroke="currentColor" strokeWidth="1.6">
-      <path d="M-23 13v-27q0-4 4-4h13l6 6h17q4 0 4 4v21Z" fill="#1a2531" />
-      <path d="M-20 -8h40l-2 10h-38Z" fill="#acbfd5" />
-      <path d="M-23 14l4-18q.5-2 3-2h37q4 0 3 4l-4 16q-.5 2-4 2h-36q-3 0-3-2Z" fill="#202d3a" />
+      <path d="M-23 13v-27q0-4 4-4h13l6 6h17q4 0 4 4v21Z" fill="var(--paper)" />
+      <path d="M-20 -8h40l-2 10h-38Z" fill="var(--soft)" />
+      <path d="M-23 14l4-18q.5-2 3-2h37q4 0 3 4l-4 16q-.5 2-4 2h-36q-3 0-3-2Z" fill="var(--viz-slate)" />
       <path
         d="M-23 14l4-18q.5-2 3-2h37q4 0 3 4l-4 16q-.5 2-4 2h-36q-3 0-3-2Z"
         fill="currentColor"
@@ -58,7 +58,7 @@ function Tree({ mode, step, compact }: { mode: number; step: number; compact: bo
     >
       <path
         d={`M${x - 24} 60 h-8 q-9 0-9 9v93 q0 9 9 9h8`}
-        stroke="#586779"
+        stroke="var(--viz-wire)"
         strokeDasharray="3 5"
         strokeWidth="1.7"
       />
@@ -76,8 +76,8 @@ function Tree({ mode, step, compact }: { mode: number; step: number; compact: bo
                 width={width - x + 31}
                 height="104"
                 rx="16"
-                stroke={mode === 2 ? 'var(--tone)' : '#354354'}
-                fill={mode === 2 ? 'var(--tone)' : '#9ebfea'}
+                stroke={mode === 2 ? 'var(--tone)' : 'var(--viz-edge)'}
+                fill={mode === 2 ? 'var(--tone)' : 'var(--viz-blue)'}
                 fillOpacity=".04"
               />
             )}
@@ -93,7 +93,7 @@ function Tree({ mode, step, compact }: { mode: number; step: number; compact: bo
               const d = `M${at + 25} 0H${i ? end - 19 : middle - 25}`;
               return (
                 <g key={i}>
-                  <path d={d} stroke="#455163" strokeWidth="1.7" />
+                  <path d={d} stroke="var(--viz-edge)" strokeWidth="1.7" />
                   {current && step > i && (
                     <g stroke="var(--tone)">
                       <path
@@ -107,7 +107,7 @@ function Tree({ mode, step, compact }: { mode: number; step: number; compact: bo
                   )}
                   <g
                     transform={`translate(${at} 0)`}
-                    color={current && step >= i ? 'var(--tone)' : '#a4b3c7'}
+                    color={current && step >= i ? 'var(--tone)' : 'var(--soft)'}
                   >
                     <Folder label={i ? 'etc' : label} />
                   </g>
@@ -116,7 +116,7 @@ function Tree({ mode, step, compact }: { mode: number; step: number; compact: bo
             })}
             <g
               transform={`translate(${end} 0)`}
-              color={current && step === 2 ? 'var(--tone)' : '#a4b3c7'}
+              color={current && step === 2 ? 'var(--tone)' : 'var(--soft)'}
               stroke="currentColor"
               strokeWidth="1.5"
             >
@@ -125,7 +125,7 @@ function Tree({ mode, step, compact }: { mode: number; step: number; compact: bo
               <text y="37" fill="currentColor" stroke="none">
                 banner
               </text>
-              <rect x="-24" y="0" width="48" height="20" rx="4" fill="#19232e" />
+              <rect x="-24" y="0" width="48" height="20" rx="4" fill="var(--surface)" />
               <text y="15" fill="currentColor" stroke="none" fontSize="14">
                 {file}
               </text>

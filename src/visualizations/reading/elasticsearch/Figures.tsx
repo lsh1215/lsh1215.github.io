@@ -25,7 +25,7 @@ export function Positions() {
                 viewBox="0 0 100 14"
                 preserveAspectRatio="none"
                 fill="none"
-                stroke={adjacent ? '#75e0c7' : '#ffb886'}
+                stroke={adjacent ? 'var(--viz-green)' : 'var(--viz-orange)'}
                 strokeWidth="1.7"
               >
                 <path d="M1 1V6Q1 9 7 9H98M89 5L98 9 89 13" />
@@ -107,15 +107,15 @@ export function Publication() {
             >
               <path
                 d="M12 7h32l11 11v43H12ZM44 7v11h11M21 25h23M21 33h16M21 41h21"
-                fill={i ? '#2d2942' : '#1c2230'}
-                stroke={i ? '#d2b8ff' : '#929cb0'}
+                fill={i ? 'var(--viz-violet-bg)' : 'var(--surface)'}
+                stroke={i ? 'var(--viz-violet)' : 'var(--soft)'}
                 strokeDasharray={i ? undefined : '4 3'}
               />
-              <g stroke={i ? '#79e2d0' : '#8a94ad'} strokeWidth="3.2">
-                <circle cx="56" cy="40" r="14" fill="#18323c" fillOpacity=".77" />
+              <g stroke={i ? 'var(--viz-green)' : 'var(--soft)'} strokeWidth="3.2">
+                <circle cx="56" cy="40" r="14" fill="var(--viz-green-bg)" fillOpacity=".77" />
                 <path d="M66 50l12 12" />
               </g>
-              {i === 2 && <path d="M48 41l5 5 10-12" stroke="#87efd8" strokeWidth="3" />}
+              {i === 2 && <path d="M48 41l5 5 10-12" stroke="var(--viz-green)" strokeWidth="3" />}
             </svg>
             <span data-pass={i > 0}>{i ? '검색 가능' : '검색 불가'}</span>
             <small>{i === 2 ? '커밋 완료' : '커밋 전'}</small>

@@ -1,6 +1,6 @@
 ---
-title: chroot로 리눅스 실행 환경 만들기
-description: 디렉터리 하나를 루트로 삼아 같은 경로에서 다른 파일을 읽습니다. 실행 파일을 분명히 복사했는데도 리눅스가 파일을 찾지 못하는 까닭은 뭘까요?
+title: chroot의 루트 변경과 절대 경로 해석
+description: 새 루트에 실행 파일이 있어도 동적 로더가 없으면 ENOENT가 발생합니다.
 order: 1
 keywords: [리눅스, 루트, 컨테이너, 프로세스, ELF, 동적 로더, scratch, 네임스페이스, 격리]
 ---
@@ -10,35 +10,31 @@ import { Loader } from '@/visualizations/containers/LabFigures.jsx';
 import PathWalk from '@/visualizations/reading/chroot/PathWalk';
 import { Failures, Links, Inode } from '@/visualizations/reading/chroot/FileFigures';
 
-우분투에서 알파인 리눅스 컨테이너를 실행하고 `cat /etc/os-release`를 입력하면 어느 배포판의 이름이 나올까요? 우분투에서 실행한 프로그램인데도 화면에는 알파인 리눅스라고 나옵니다. 그런데 컨테이너 안팎에서 `uname -r`로 확인한 리눅스 커널 버전은 같습니다.
+우분투 호스트에서 알파인 리눅스 컨테이너를 실행하면 `uname -r`은 양쪽에서 같은 커널 버전을 출력합니다. 반면 `cat /etc/os-release`의 결과는 각각 우분투와 알파인입니다.
 
-두 명령은 운영체제의 버전을 어디서 알아낼까요? `uname`은 실행 중인 커널에 물어보고, `cat`은 파일을 하나 엽니다. 그렇다면 커널은 그대로 두고 **프로그램이 `/etc`를 찾는 곳만 바꿔도** 꽤 그럴듯한 리눅스 환경을 하나 더 만들 수 있지 않을까요?
+`uname`은 커널에서 버전을 읽습니다. `cat`은 프로세스의 루트 디렉터리를 기준으로 `/etc/os-release` 파일을 엽니다. **같은 커널을 쓰는 프로세스도 루트 디렉터리가 다르면 같은 절대 경로로 서로 다른 파일을 읽을 수 있습니다.**
 
-직접 해 보겠습니다. 배포판 하나를 통째로 가져오면 어떤 파일이 꼭 필요한지 알아내기가 어렵습니다. 빈 디렉터리에서 시작해서 명령이 실행되는 데 필요한 파일을 하나씩 넣어 보죠.
+## <span id="루트-바꾸기" /><span id="슬래시가-가리키는-곳" />chroot가 절대 경로의 기준을 바꾸는 방식
 
-## <span id="루트-바꾸기" />슬래시가 가리키는 곳
+`cd /srv/box`는 셸의 현재 작업 디렉터리를 바꿉니다. 이때 `cat etc/banner`는 `/srv/box/etc/banner`를 읽고, `cat /etc/banner`는 여전히 루트 아래의 `/etc/banner`를 읽습니다.
 
-셸에서 `cd /srv/box`를 실행한 다음 `cat etc/banner`와 `cat /etc/banner`를 차례로 실행했다고 합시다. 첫 번째 명령은 방금 이동한 디렉터리의 `etc`에서 파일을 찾습니다. 두 번째 명령은 어디에서 실행해도 항상 루트 디렉터리의 `etc`에서 파일을 찾습니다. 경로 앞에 슬래시 하나가 더 붙었기 때문입니다.
+`chroot` 시스템 호출은 프로세스의 루트 디렉터리를 바꿉니다. `chroot /srv/box` 명령으로 실행한 프로그램에서는 `/etc/banner`가 바깥의 `/srv/box/etc/banner`를 가리킵니다.
 
-여기서 말하는 루트는 **해당 프로세스가 루트로 사용하는 디렉터리**입니다. 리눅스에는 이 디렉터리를 바꾸는 `chroot`라는 시스템 호출이 있습니다. 셸에서 사용할 수 있는 같은 이름의 명령도 있습니다. 이 명령에 새 루트와 실행할 프로그램을 차례로 넘겨주면 프로그램이 새 루트에서 시작합니다.
-
-바깥 루트와 `/srv/box`에 각각 `etc/banner` 파일을 만들어 두었습니다. **경로 추적**을 누르면 [커널이 경로를 해석하는 순서](https://man7.org/linux/man-pages/man7/path_resolution.7.html)를 따라갈 수 있습니다. **상대 경로**와 **chroot 후**에는 어떤 파일을 읽을까요?
+그림의 **경로 추적**은 [리눅스 커널의 경로 해석 순서](https://man7.org/linux/man-pages/man7/path_resolution.7.html)를 보여 줍니다. 두 파일의 내용은 각각 `HOST`와 `BOX`입니다.
 
 <PathWalk client:visible />
 
-두 경우 모두 `BOX`가 나옵니다. 상대 경로는 방금 `cd`로 이동한 곳에서 출발하고, `chroot` 후의 절대 경로는 새 루트에서 출발합니다. 이 예에서는 둘 다 `/srv/box`에서 시작합니다.
+**상대 경로**와 **chroot 후**의 결과는 모두 `BOX`입니다. 전자는 현재 작업 디렉터리, 후자는 새 루트에서 탐색을 시작합니다. 이 예제에서는 두 디렉터리가 모두 `/srv/box`입니다.
 
-바깥에서 `/srv/box/etc/banner`라고 부르는 파일을 안에서는 `/etc/banner`라고 부릅니다. 그렇다면 인사말을 출력할 **프로그램의 경로**는 어떻게 써야 할까요?
+## <span id="실습-준비" /><span id="빈-루트에-busybox-넣기" />BusyBox로 최소 루트 파일 시스템 구성
 
-## <span id="실습-준비" />빈 루트에 BusyBox 넣기
-
-우선 작업할 공간으로 알파인 리눅스 컨테이너 하나를 엽니다. 여기서 ‘바깥’은 이 컨테이너, ‘안’은 그 안에 만들 `/srv/box`입니다.
+알파인 리눅스 기반 컨테이너에서 실습합니다. 컨테이너 안에 새 루트 `/srv/box`를 만듭니다.
 
 ```sh
 docker run --rm -it nginx:1.30.6-alpine sh
 ```
 
-이제부터는 **컨테이너 안의 셸**에서 실행합니다. 루트를 바꾸기 전과 후를 구분하려고 인사말이 다른 파일 두 개를 만듭니다.
+**이후 명령은 컨테이너 안에서 실행합니다.** 루트를 구분할 수 있도록 두 파일에 서로 다른 값을 씁니다.
 
 ```sh
 mkdir -p /srv/box/bin /srv/box/lib /srv/box/etc
@@ -46,18 +42,18 @@ echo HOST > /etc/banner
 echo BOX > /srv/box/etc/banner
 ```
 
-### 같은 프로그램을 안팎에서 실행하기
+### <span id="같은-프로그램을-안팎에서-실행하기" />chroot 적용 전의 절대 경로 해석
 
-알파인 리눅스의 [BusyBox](https://busybox.net/about.html)는 실행 파일 하나로 `cat`, `ls` 같은 명령을 제공합니다. 이 파일을 새 루트로 복사한 뒤 인사말을 읽어 보겠습니다.
+알파인 리눅스의 [BusyBox](https://busybox.net/about.html)는 실행 파일 하나로 `cat`, `ls` 등 여러 명령을 제공합니다. `busybox`를 복사한 뒤 새 위치에서 실행합니다.
 
 ```sh
 cp /bin/busybox /srv/box/bin/
 /srv/box/bin/busybox cat /etc/banner
 ```
 
-`/srv/box/bin`에 들어 있는 프로그램을 실행했는데도 `HOST`가 나왔습니다. 프로그램을 어디에 복사해 두었든 절대 경로를 해석하는 기준은 그대로이기 때문입니다. 이제 같은 프로그램을 `chroot`로 실행하면 `BOX`가 나와야겠지요.
+출력은 `HOST`입니다. 실행 파일의 위치만 바뀌었고 프로세스의 루트는 그대로입니다.
 
-## <span id="실행-파일과-로더" />파일은 있는데 실행은 실패합니다
+## <span id="실행-파일과-로더" /><span id="파일은-있는데-실행은-실패합니다" />동적 로더 누락으로 인한 ENOENT
 
 ```sh
 chroot /srv/box /bin/busybox cat /etc/banner
@@ -67,17 +63,17 @@ chroot /srv/box /bin/busybox cat /etc/banner
 chroot: can't execute '/bin/busybox': No such file or directory
 ```
 
-방금 인사말까지 출력한 파일이 없다고 합니다. 새 루트에서 `/bin/busybox`는 조금 전에 복사한 파일이 맞습니다. 그런데 커널은 이 파일을 실행할 때 또 다른 파일을 하나 엽니다.
+`/bin/busybox`는 새 루트에 있지만 이 실행 파일에 필요한 동적 로더가 없습니다. `ldd`로 로더 경로와 공유 라이브러리 의존성을 확인합니다.
 
 ```sh
 ldd /bin/busybox
 ```
 
-출력에서 `/lib/ld-musl-`로 시작하는 경로가 보입니다. 이 프로그램이 사용하는 **동적 로더**입니다. 커널은 실행 파일에 [기록된 경로](https://man7.org/linux/man-pages/man5/elf.5.html)를 따라 새 루트 안에서 로더를 찾습니다. 우리가 만든 `/srv/box/lib`는 아직 비어 있습니다.
+출력에서 `/lib/ld-musl-`로 시작하는 파일이 **동적 로더**입니다. 커널은 [ELF 실행 파일에 기록된 경로](https://man7.org/linux/man-pages/man5/elf.5.html)를 새 루트 기준으로 해석합니다. 현재 `/srv/box/lib`는 비어 있습니다.
 
 <Loader client:visible />
 
-### 로더 하나로 충분할까
+### <span id="로더-하나로-충분할까" />musl 로더 복사와 실행 결과
 
 BusyBox가 사용하는 로더를 같은 위치에 넣고 다시 실행합니다. `cp -L`은 원본이 심볼릭 링크여도 링크가 가리키는 파일을 복사합니다.
 
@@ -92,38 +88,38 @@ BOX
 HOST
 ```
 
-드디어 `BOX`가 나왔습니다. 곧바로 실행한 마지막 명령의 결과도 눈여겨볼 만합니다. 여전히 `HOST`입니다. `chroot`로 실행한 프로세스와 그 자식들이 새 루트를 사용하므로 따로 실행한 `cat`에는 영향이 없습니다.
+`chroot`로 실행한 BusyBox는 `BOX`를 출력합니다. 원래 셸에서 실행한 `cat`은 계속 `HOST`를 출력합니다. 새 루트는 `chroot`를 호출한 프로세스와 그 자식에게만 적용됩니다.
 
-다른 프로그램을 옮길 때는 `ldd`의 출력이 여러 줄에 걸쳐 나올 수 있습니다. 로더가 실행되고 나서도 불러와야 할 라이브러리가 남아 있기 때문입니다. 이 경우에는 로더가 누락된 라이브러리의 이름까지 알려 주기도 합니다.
+다른 실행 파일은 로더 외에 공유 라이브러리도 필요할 수 있습니다. 로더가 실행된 뒤 특정 라이브러리를 찾지 못한다면 `ldd` 출력에 나온 경로를 확인합니다.
 
-## <span id="ls-명령도-넣어-보기" />ls는 어디에 있을까
+## <span id="ls-명령도-넣어-보기" /><span id="ls는-어디에-있을까" />심볼릭 링크로 BusyBox의 ls 실행
 
-그렇다면 같은 자리에서 `/bin/ls`를 실행하면 어떨까요? `ls` 기능은 BusyBox 안에 있지만 새 루트의 `bin`에는 `busybox`라는 이름밖에 없습니다.
+새 루트에서 `/bin/ls`를 실행하면 다시 `ENOENT`가 발생합니다. BusyBox에 `ls` 기능은 있지만 `/bin/ls`라는 파일은 없기 때문입니다.
 
-이번에도 같은 오류가 납니다. [리눅스의 실행 요청](https://man7.org/linux/man-pages/man2/execve.2.html)은 실행 파일을 찾지 못해도, 그 파일에 적힌 인터프리터를 찾지 못해도 같은 오류 코드 `ENOENT`를 돌려줍니다.
+[execve(2)](https://man7.org/linux/man-pages/man2/execve.2.html)는 실행 파일이 없을 때와 실행 파일에 지정된 인터프리터가 없을 때 모두 `ENOENT`를 반환합니다.
 
 <Failures />
 
-`/bin/ls`라는 이름으로 `busybox`를 가리키는 링크를 만들면 어떨까요? 그림에서 링크가 생겼을 때 어느 파일까지 경로가 이어지는지 볼 수 있습니다.
+`/bin/ls`에 `busybox`를 가리키는 심볼릭 링크를 만들면 두 이름으로 같은 실행 파일을 호출할 수 있습니다.
 
 <Links client:visible />
 
 링크에 적힌 값이 [상대 경로라면 링크가 있는 디렉터리](https://man7.org/linux/man-pages/man2/symlink.2.html)가 기준입니다. 어디에서 실행하든 `/bin/ls`를 따라가면 `/bin/busybox`가 열립니다. [BusyBox](https://busybox.net/downloads/BusyBox.html)는 자신을 호출한 이름을 보고 실행할 명령을 고릅니다.
 
-## <span id="같은-파일인지-확인하기" />두 경로가 만나는 파일
+## <span id="같은-파일인지-확인하기" /><span id="두-경로가-만나는-파일" />장치 번호와 아이노드로 파일 식별
 
-바깥의 `/srv/box/etc/banner`와 안쪽의 `/etc/banner`는 내용이 우연히 같은 걸까요? 그림에서 두 경로를 따라가면 장치 번호와 [아이노드 번호](https://man7.org/linux/man-pages/man7/inode.7.html)가 모두 같습니다. 한 파일을 두 이름으로 보고 있습니다.
+바깥의 `/srv/box/etc/banner`와 안쪽의 `/etc/banner`는 같은 파일입니다. 두 경로의 장치 번호와 [아이노드 번호](https://man7.org/linux/man-pages/man7/inode.7.html)가 모두 일치합니다.
 
 <Inode client:visible />
 
-그래서 바깥의 `/srv/box/etc/banner`에 `AGAIN`을 쓰면 안쪽에서도 곧바로 `AGAIN`이 보입니다. 파일을 복사하거나 동기화하는 과정은 없습니다. 이제 컨테이너 셸에서 `exit`를 입력하면 처음에 지정한 `--rm` 옵션 덕분에 작업 공간도 함께 지워집니다.
+`/srv/box/etc/banner`에 `AGAIN`을 쓰면 새 루트의 `/etc/banner`에서도 바로 `AGAIN`을 읽습니다. 실습을 마치고 `exit`로 셸을 종료하면 `--rm` 옵션에 따라 컨테이너가 삭제됩니다.
 
-## <span id="격리의-범위" />빈 이미지에 실행 파일만 넣어도 될까
+## <span id="격리의-범위" /><span id="빈-이미지에-실행-파일만-넣어도-될까" />scratch 이미지에 필요한 실행 파일과 라이브러리
 
-컨테이너 이미지를 작게 만들려고 도커파일의 마지막 단계를 [`FROM scratch`](https://docs.docker.com/build/building/base-images/#create-a-minimal-base-image-using-scratch)로 시작하는 경우가 있습니다. 그 위에 빌드한 프로그램 하나만 복사했는데 실행할 때 파일을 찾을 수 없다는 오류가 난다면, 조금 전의 `/srv/box/lib`를 떠올려 보세요. 빌드 환경에 당연히 있던 로더가 빈 이미지에는 없습니다.
+Dockerfile의 최종 단계를 [`FROM scratch`](https://docs.docker.com/build/building/base-images/#create-a-minimal-base-image-using-scratch)로 시작하면 기본 파일 시스템이 비어 있습니다. 동적 링크 방식으로 빌드한 프로그램을 실행하려면 로더와 필요한 공유 라이브러리도 이미지에 복사해야 합니다.
 
 <details>
-<summary>동적 링크한 web으로 루트와 로더를 바꿔 보기</summary>
+<summary>루트와 동적 로더 경로에 따른 web 실행 결과</summary>
 
 <Root client:visible />
 
@@ -131,9 +127,11 @@ HOST
 
 프로그램을 정적으로 링크하면 동적 로더가 없어도 실행할 수 있습니다. 실행한 다음에 읽을 파일은 별도로 챙겨야 합니다. 예를 들어 HTTPS 요청을 보내는 프로그램은 서버 인증서를 검증할 때 쓸 인증 기관 목록이 필요할 수 있습니다.
 
-여기까지 만들고 보니 작은 리눅스 배포판의 모양새가 제법 납니다. 하지만 `chroot(2)` 자체는 현재 작업 디렉터리나 이미 열어 둔 파일 디스크립터를 바꾸지 않습니다. 이것만으로 프로그램을 안전하게 가둘 수도 없습니다. 프로세스 번호나 네트워크를 따로 관리하는 데는 각각 PID 네임스페이스와 네트워크 네임스페이스가 쓰입니다.
+### chroot의 격리 범위
 
-또 한 가지 문제가 남았습니다. 지금 만든 `/srv/box`를 두 프로그램에 루트로 지정하면 한쪽에서 고친 인사말이 다른 쪽에도 보입니다. 그럼 도커는 어떻게 같은 이미지로 컨테이너를 수십 개씩 띄우면서 각각 파일을 따로 고칠 수 있게 할까요? [다음 글에서 OverlayFS로 이 문제를 풀어 봅니다.](/docker/overlayfs/)
+`chroot(2)`는 현재 작업 디렉터리나 이미 열린 파일 디스크립터를 바꾸지 않습니다. 따라서 `chroot`만으로는 프로세스를 안전하게 격리할 수 없습니다. 프로세스 ID와 네트워크를 격리할 때는 각각 PID 네임스페이스와 네트워크 네임스페이스를 사용합니다.
+
+두 프로세스가 `/srv/box`를 루트로 공유하면 한쪽의 파일 변경이 다른 쪽에도 보입니다. Docker는 [OverlayFS의 쓰기 레이어](/docker/overlayfs/)로 컨테이너별 변경 사항을 분리할 수 있습니다.
 
 ### 더 읽기
 

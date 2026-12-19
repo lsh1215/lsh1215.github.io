@@ -20,13 +20,14 @@ const home = Astro.url.pathname === '/';
 <body>
 <header class="mast">
   <div class="wrap-site bar">
-    <a class="brand" href="/"><img src="/mark.svg" width="31" height="31" alt="" />LayerNote</a>
+    <a class="brand" href="/"><img src="/mark.svg" width="28" height="28" alt="" />LayerNote</a>
     <nav id="menu" aria-label="주 메뉴">
       <a href="/" aria-current={home?'page':undefined}>학습 홈</a>
-      <a href="/#topics" class:list={[{selected:!home}]}>전체 주제</a>
+      <a href="/#directory-title">노트 갤러리</a>
+      <a href="/#topics">전체 주제</a>
       <button data-open="saved"><Icon name="bookmark" size={17}/>북마크</button>
     </nav>
-    <button data-open="search" class="finder" aria-label="검색"><Icon name="search" size={19}/><span>노트 검색</span><kbd>/</kbd></button>
+    <button data-open="search" class="finder" aria-label="검색"><Icon name="search" size={19}/><span>노트 검색</span></button>
     <button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="메뉴"><Icon name="menu"/></button>
   </div>
 </header>
@@ -44,6 +45,10 @@ const home = Astro.url.pathname === '/';
   </div>
 </dialog>
 <script>
+  const mast = document.querySelector('.mast')!;
+  function updateBar(){ mast.classList.toggle('floating', window.scrollY > 42) }
+  updateBar();
+  window.addEventListener('scroll', updateBar, {passive:true});
   const menu = document.querySelector('#menu')!;
   const toggle = document.querySelector('#toggle')!;
   function setMenu(open:boolean) {

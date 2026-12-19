@@ -1,4 +1,5 @@
-import { createElement, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import PlaybackSpeed from './PlaybackSpeed';
+import { createElement, useEffect, useId, useMemo, useLayoutEffect, useRef, useState } from 'react';
 import { scenes, changeOption } from './scenes/index.js';
 import { palette } from './scenes/drawing.js';
 import './lesson.css';
@@ -25,7 +26,7 @@ function Arrow({ back = false }) {
   );
 }
 
-function Diagram({ model, width, tab, name }) {
+function Diagram({ model, width, tab, name, speed }) {
   const id = name + tab + useId().replaceAll(':', '');
   const svg = useRef(null);
   const previous = useRef(new Map());
@@ -47,11 +48,22 @@ function Diagram({ model, width, tab, name }) {
         y = rect.y + rect.height / 2;
       next.set(key, { x, y, width, tab });
       const from = previous.current.get(key) ?? previous.current.get(origin);
-      if (!from || reduce || from.tab !== tab || from.width !== width || (from.x === x && from.y === y))
+      if (reduce) continue;
+      if (!from) {
+        if (previous.current.size)
+          node.animate(
+            [
+              { opacity: 0, transform: 'translateY(8px)' },
+              { opacity: 1, transform: 'translateY(0)' },
+            ],
+            { duration: 380 / speed, easing: 'ease-out' },
+          );
         continue;
+      }
+      if (from.tab !== tab || from.width !== width || (from.x === x && from.y === y)) continue;
       node.animate(
         [{ transform: `translate(${from.x - x}px,${from.y - y}px)` }, { transform: 'translate(0,0)' }],
-        { duration: 460, easing: 'cubic-bezier(.22,.68,.22,1)' },
+        { duration: 580 / speed, easing: 'cubic-bezier(.22,.78,.24,1)' },
       );
     }
     previous.current = next;
@@ -97,7 +109,8 @@ export default function LessonDiagram({ name, tab, values: initial }) {
   const [visible, setVisible] = useState(false);
   const [playing, setPlaying] = useState(false);
   const { step, values } = state;
-  const model = scene({ ...state, width });
+  const [speed, setSpeed] = useState(1);
+  const model = useMemo(() => scene({ ...state, width }), [scene, state, width]);
   const { groups, steps, legend, note } = model;
   const last = step === steps.length - 1;
 
@@ -130,10 +143,10 @@ export default function LessonDiagram({ name, tab, values: initial }) {
         update((s) => ({ ...s, step: s.step + 1 }));
         if (step === steps.length - 2) setPlaying(false);
       },
-      Math.min(6200, 1700 + steps[step][1].length * 48),
+      Math.min(6200, 1700 + steps[step][1].length * 48) / speed,
     );
     return () => clearTimeout(timer);
-  }, [state, playing, visible, last, steps.length]);
+  }, [state, playing, visible, last, steps.length, speed]);
 
   function seek(step) {
     setPlaying(false);
@@ -146,7 +159,7 @@ export default function LessonDiagram({ name, tab, values: initial }) {
   return (
     <figure className="illustration" id={tab === 0 ? 'figure' : undefined} aria-label={lesson.tabs[tab]}>
       <div className="scene-image" ref={holder} style={{ minHeight: model.height }}>
-        <Diagram model={model} width={width} tab={tab} name={name} />
+        <Diagram model={model} width={width} tab={tab} name={name} speed={speed} />
       </div>
       <figcaption>
         <div className="filmstrip">
@@ -168,6 +181,7 @@ export default function LessonDiagram({ name, tab, values: initial }) {
           <button disabled={last} aria-label="다음 장면" onClick={() => seek(step + 1)}>
             <Arrow />
           </button>
+          <PlaybackSpeed speed={speed} onChange={setSpeed} />
           <span>
             {step + 1} / {steps.length}
           </span>

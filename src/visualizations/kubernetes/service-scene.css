@@ -1,22 +1,22 @@
 .order-delivery {
-  --delivery-accent: var(--tone, #b9a2ff);
-  --delivery-fill: color-mix(in srgb, var(--delivery-accent) 10%, #101319);
-  --delivery-rule: #313844;
-  --delivery-sub: #acb7c8;
+  --delivery-accent: var(--tone);
+  --delivery-fill: color-mix(in srgb, var(--delivery-accent) 10%, var(--paper));
+  --delivery-rule: var(--line);
+  --delivery-sub: var(--soft);
   container: delivery / inline-size;
-  background: #101319;
-  color: #f2f4f8;
+  background: var(--paper);
+  color: var(--ink);
   font-size: 15px;
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
   margin: 22px auto;
 }
 .order-delivery button {
-  border: 1px solid #38404d;
+  border: 1px solid var(--viz-edge);
   border-radius: 100px;
   min-height: 38px;
   padding: 6px 14px;
-  color: #e5e9ef;
+  color: var(--viz-text);
   font-size: 14px;
   font-weight: 550;
 }
@@ -42,7 +42,7 @@
   flex-wrap: wrap;
 }
 .order-delivery .delivery-action {
-  color: #14101f;
+  color: var(--paper);
   background: var(--delivery-accent);
   border-color: var(--delivery-accent);
   min-width: 116px;
@@ -91,7 +91,7 @@
   top: 50%;
   width: 8px;
   height: 8px;
-  border: solid #737993;
+  border: solid var(--viz-wire);
   border-width: 2px 2px 0 0;
   transform: translateY(-50%) rotate(45deg);
 }
@@ -107,7 +107,7 @@
   padding: 8px;
 }
 .delivery-service span {
-  color: #d0ccd9;
+  color: var(--soft);
   font-size: 14px;
 }
 .delivery-service b {
@@ -143,7 +143,7 @@
   bottom: 5px;
   width: 11px;
   height: 11px;
-  border: solid #737993;
+  border: solid var(--viz-wire);
   border-width: 0 2px 2px 0;
   transform: translateX(-50%) rotate(45deg);
   left: 25%;
@@ -168,17 +168,17 @@
   align-items: center;
   justify-content: center;
   border-radius: 14px 14px 5px 5px;
-  border: 1.5px solid color-mix(in srgb, var(--pod-tone) 60%, #151821);
-  background: color-mix(in srgb, var(--pod-tone) 6%, #101319);
+  border: 1.5px solid color-mix(in srgb, var(--pod-tone) 60%, var(--paper));
+  background: color-mix(in srgb, var(--pod-tone) 6%, var(--paper));
   margin: 5px 0 13px;
   padding: 14px 4px 17px;
 }
 .delivery-pod[data-eligible='false'] {
-  --pod-tone: #8994a5;
+  --pod-tone: var(--soft);
   border-style: dashed;
 }
 .delivery-pod[data-selected='true'] {
-  background: color-mix(in srgb, var(--pod-tone) 15%, #101319);
+  background: color-mix(in srgb, var(--pod-tone) 15%, var(--paper));
   border-color: var(--pod-tone);
   box-shadow: 0 0 20px color-mix(in srgb, var(--pod-tone) 12%, transparent);
 }
@@ -187,24 +187,24 @@
   color: var(--pod-tone);
 }
 .delivery-pod-label {
-  color: #b5bece;
+  color: var(--soft);
   font-size: 14px;
 }
 .delivery-pod-label b {
   font-size: 19px;
   margin-right: 4px;
-  color: #f5f7fa;
+  color: var(--ink);
 }
 .delivery-pod-label strong {
-  color: #e7eaf1;
+  color: var(--viz-text);
   font-size: 15px;
   font-weight: 550;
 }
 .order-delivery [data-ok='true'] {
-  color: #6cdcc2;
+  color: var(--viz-green);
 }
 .order-delivery [data-ok='false'] {
-  color: #ffc67b;
+  color: var(--viz-orange);
 }
 .delivery-base {
   position: absolute;
@@ -212,9 +212,9 @@
   left: -3px;
   right: -3px;
   height: 16px;
-  background: #282e38;
-  border: 1px solid #626b79;
-  box-shadow: inset 0 -3px #191f29;
+  background: var(--viz-slate);
+  border: 1px solid var(--viz-wire);
+  box-shadow: inset 0 -3px var(--surface);
   border-radius: 2px 2px 6px 6px;
   display: flex;
   gap: 3px;
@@ -231,7 +231,7 @@
   margin-left: auto;
   width: 26px;
   height: 5px;
-  background: repeating-linear-gradient(90deg, #818998 0 2px, transparent 2px 6px);
+  background: repeating-linear-gradient(90deg, var(--viz-wire) 0 2px, transparent 2px 6px);
 }
 .delivery-playhead {
   margin: 15px auto 20px;
@@ -267,7 +267,7 @@
   height: 18px;
   border-radius: 18px;
   padding: 3px;
-  background: #495464;
+  background: var(--viz-edge);
 }
 .delivery-config button[role='switch'] i::before {
   display: block;
@@ -275,14 +275,14 @@
   width: 12px;
   height: 12px;
   border-radius: 100%;
-  background: #f3f5ff;
+  background: var(--ink);
 }
 .delivery-config button[aria-checked='true'] i {
   background-color: var(--delivery-accent);
 }
 .delivery-config button[aria-checked='true'] i::before {
   transform: translateX(12px);
-  background: #171420;
+  background: var(--paper);
 }
 .delivery-config > button:last-child {
   margin-left: auto;
@@ -305,7 +305,7 @@
   display: flex;
   gap: 14px;
   align-items: center;
-  background: #1b202a;
+  background: var(--surface);
   font-size: 14px;
   border-radius: 6px;
 }
@@ -371,6 +371,9 @@
   }
 }
 @container delivery (max-width: 370px) {
+  .delivery-playhead > div {
+    min-height: 2lh;
+  }
   .delivery-front {
     --service-width: 112px;
     margin-top: 18px;

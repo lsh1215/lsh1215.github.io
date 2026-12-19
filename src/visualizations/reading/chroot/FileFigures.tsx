@@ -33,7 +33,7 @@ function Binary({ missing, loader }: { missing?: boolean; loader?: boolean }) {
       )}
       {missing && (
         <g>
-          <circle cx="37" cy="39" r="10" fill="#45222b" />
+          <circle cx="37" cy="39" r="10" fill="var(--viz-red-bg)" />
           <path d="M33 35l8 8M33 43l8-8" strokeWidth="2.8" />
         </g>
       )}
@@ -152,7 +152,7 @@ export function Links() {
       <figcaption aria-live="polite">
         {linked
           ? '/bin/ls를 열면 링크에 적힌 busybox를 같은 디렉터리에서 찾습니다. BusyBox는 호출 이름 ls를 보고 목록을 출력합니다.'
-          : '/bin/ls는 없지만 /bin/busybox ls는 여전히 동작합니다. 링크를 만들면 새 실행 파일도 생길까요?'}
+          : '/bin/ls가 없어도 /bin/busybox ls로 같은 명령을 실행할 수 있습니다.'}
       </figcaption>
     </figure>
   );

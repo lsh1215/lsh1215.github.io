@@ -1,0 +1,144 @@
+/* Shared by the HTML controls and SVG presentation attributes in the lessons. */
+.reading {
+  --viz-text: #303b55;
+  --viz-edge: #ced6e8;
+  --viz-wire: #8392b0;
+  --viz-slate: #e6ebf6;
+  --viz-dot: #575ac817;
+  --viz-blue: #175cc5;
+  --viz-blue-bg: #eaf3ff;
+  --viz-blue-depth: #c2dcff;
+  --viz-violet: #6134cb;
+  --viz-violet-bg: #f0eaff;
+  --viz-green: #007567;
+  --viz-green-bg: #dff7f0;
+  --viz-orange: #ab4805;
+  --viz-orange-bg: #fff1df;
+  --viz-red: #bf2447;
+  --viz-red-bg: #ffeaee;
+  --viz-grid: radial-gradient(circle, var(--viz-dot) 0.85px, transparent 1px) center / 18px 18px;
+}
+
+.reading :is(figure, .orders-scene, .order-delivery, .lab, .predict) {
+  --tint: color-mix(in srgb, var(--tone) 9%, white);
+  --rule: color-mix(in srgb, var(--tone) 32%, var(--line));
+  border: 1px solid var(--line);
+  background-color: var(--paper);
+  border-radius: 22px;
+  box-shadow:
+    0 6px 24px #26268509,
+    0 1px 2px #242f5405;
+}
+
+.reading
+  :is(
+    .orders-scene,
+    .order-delivery,
+    .replica-trace,
+    .pod-plate,
+    .rdbr,
+    .pt-figure,
+    .ch-plate,
+    .ofs-plate,
+    .ls-stack,
+    .esr,
+    .dpp-figure,
+    .cr-figure,
+    .brg-figure,
+    .lab-figure
+  ) {
+  padding: clamp(14px, 2.2vw, 22px);
+}
+
+.reading .pt-figure {
+  --tone: var(--viz-blue);
+}
+.reading :is(.dpp-figure, .rdbr) {
+  --tone: var(--viz-green);
+}
+.reading .rz-plate {
+  --tone: var(--viz-red);
+}
+.reading :is(.orders-scene, .order-delivery, .esr) {
+  --tone: var(--viz-violet);
+}
+
+/* Keep labels on a flat surface and put the grid only behind the drawing. */
+.reading
+  :is(
+    .rdbr-pair,
+    .rdbr-map > svg,
+    .ls-scene,
+    .brg-journey > svg,
+    .brg-namespaces,
+    .sheet,
+    .scene-image,
+    .os-wide,
+    .os-compact,
+    .esr-wide,
+    .esr-small,
+    .pt-window > svg,
+    .cr-walk > svg,
+    .dpp-figure > svg
+  ) {
+  background: var(--viz-grid), radial-gradient(ellipse at center, #eeefff88, transparent 76%);
+  border-radius: 14px;
+}
+.reading .concept .sheet {
+  background-color: #f9faff;
+  border-radius: 0;
+}
+
+.reading
+  :is(
+    .rdbr-switch,
+    .rz-controls,
+    .cr-choices,
+    .ls-controls,
+    .ofs-steps,
+    .choices,
+    .dpp-pick,
+    .dpp-stages,
+    .pt-steps,
+    .pt-controls,
+    .replica-trace :where([role='group']),
+    .esr-controls,
+    .brg-tabs,
+    .os-stages,
+    .delivery-options,
+    .ch-controls,
+    .ch-keys,
+    .scene-options,
+    .predict
+  )
+  button {
+  border-radius: 14px;
+  font-weight: 600;
+  transition:
+    color 0.18s,
+    background-color 0.18s,
+    border-color 0.18s;
+
+  &[aria-pressed='false']:hover {
+    background: var(--viz-violet-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  &[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+}
+.reading :is(figure, .orders-scene, .order-delivery) input[type='range'] {
+  accent-color: var(--tone);
+}
+.reading .predict {
+  background: linear-gradient(120deg, #f2f6ff, #f8f6ff);
+  border-color: #dce0fa;
+}
+.reading .predict button {
+  background: white;
+  color: var(--ink);
+  border-color: #d8dcef;
+}

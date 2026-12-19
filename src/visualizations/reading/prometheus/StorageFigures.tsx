@@ -19,14 +19,14 @@ function MemoryIcon({ disk }: { disk: boolean }) {
     >
       {disk ? (
         <>
-          <path d="M3 24 11 6h30l8 18v13H3Z" fill="#253342" />
+          <path d="M3 24 11 6h30l8 18v13H3Z" fill="var(--viz-slate)" />
           <path d="M3 24h46M9 30h5m4 0h4M39 30h4" />
           <ellipse cx="26" cy="15" rx="10" ry="5" />
           <ellipse cx="26" cy="15" rx="3" ry="1.5" fill="currentColor" />
         </>
       ) : (
         <>
-          <path d="M2 8h48v24H30v-3h-5v3H2Z" fill="#213242" />
+          <path d="M2 8h48v24H30v-3h-5v3H2Z" fill="var(--viz-slate)" />
           {[6, 20, 34].map((x) => (
             <rect key={x} x={x} y="13" width="11" height="11" rx="1" />
           ))}
@@ -40,9 +40,9 @@ function MemoryIcon({ disk }: { disk: boolean }) {
 export function ReplayLog() {
   const [step, change] = useState(0);
   const description = [
-    '23도를 기록한 직후입니다. 프로세스가 갑자기 멈추면 어디에 값이 남을까요?',
-    '메모리의 세 점은 사라졌습니다. 디스크에는 세 점을 다시 만들 수 있는 로그가 남았습니다.',
-    '재시작하면서 WAL에서 읽은 세 점을 시간순으로 Head에 복원했습니다.',
+    '정오의 23도까지 세 샘플을 Head와 WAL에 기록했습니다.',
+    '강제 종료로 메모리의 샘플은 사라져도 디스크의 WAL은 남습니다.',
+    '재시작 시 WAL에서 샘플 세 개를 읽어 Head를 복원합니다.',
   ];
   return (
     <figure className="pt-figure pt-replay" data-step={step} aria-label="A 방의 최근 샘플 복구">

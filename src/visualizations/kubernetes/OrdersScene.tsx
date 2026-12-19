@@ -31,14 +31,14 @@ function Ingress({ state, compact }: { state: State; compact: boolean }) {
       <g transform={`translate(${x} 11)`}>
         <path
           d="M0 0H25L35 10V47L29 43L23 47L17 43L11 47L5 43L0 47Z"
-          fill="#202b3a"
-          stroke="#a4b6ce"
+          fill="var(--surface)"
+          stroke="var(--soft)"
           strokeWidth="1.5"
         />
-        <path d="M25 0V10H35" stroke="#a4b6ce" strokeWidth="1.5" />
-        <path d="M7 10h10 M7 16h6" stroke="#79beff" strokeWidth="3" />
-        <path d="M7 24h20 M7 29h13 M7 35h21" stroke="#9bacc4" strokeWidth="1.4" />
-        <text x="80" y="16" fontSize="15" fill="#bbc9db">
+        <path d="M25 0V10H35" stroke="var(--soft)" strokeWidth="1.5" />
+        <path d="M7 10h10 M7 16h6" stroke="var(--viz-blue)" strokeWidth="3" />
+        <path d="M7 24h20 M7 29h13 M7 35h21" stroke="var(--soft)" strokeWidth="1.4" />
+        <text x="80" y="16" fontSize="15" fill="var(--soft)">
           주문
         </text>
         <text x="80" y="39" fontSize="18" fontWeight="700">
@@ -46,7 +46,7 @@ function Ingress({ state, compact }: { state: State; compact: boolean }) {
         </text>
       </g>
       <Route d={`M${x + 124} 35H${service - 67}`} busy={incoming} />
-      <path d={`M${service - 73} 30l7 5 -7 5`} stroke={incoming ? '#ffbd72' : '#75baff'} strokeWidth="2" />
+      <path d={`M${service - 73} 30l7 5 -7 5`} stroke={incoming ? 'var(--viz-orange)' : 'var(--viz-blue)'} strokeWidth="2" />
       <g transform={`translate(${service} 35)`}>
         <rect
           x="-56"
@@ -54,11 +54,11 @@ function Ingress({ state, compact }: { state: State; compact: boolean }) {
           width="112"
           height="58"
           rx="14"
-          fill="#182941"
-          stroke="#609ff2"
+          fill="var(--viz-blue-bg)"
+          stroke="var(--viz-blue)"
           strokeWidth="1.5"
         />
-        <text y="-6" fontSize="14" fill="#a7cfff">
+        <text y="-6" fontSize="14" fill="var(--viz-blue)">
           Service
         </text>
         <text y="15" fontSize="20" fontWeight="650">
@@ -91,14 +91,14 @@ function Rack({ server, perPod, compact }: { server: Server; perPod: number; com
   const width = compact ? 240 : 218;
   const height = compact ? 71 : 121;
   const busy = perPod > ordersPerPod;
-  const trim = down ? '#fa817e' : '#63758a';
+  const trim = down ? 'var(--viz-red)' : 'var(--viz-wire)';
   return (
     <>
       <rect
         width={width}
         height={height + 6}
         rx="12"
-        fill={down ? '#301f26' : '#202935'}
+        fill={down ? 'var(--viz-red-bg)' : 'var(--surface)'}
         stroke={trim}
         strokeWidth="1.5"
       />
@@ -110,8 +110,8 @@ function Rack({ server, perPod, compact }: { server: Server; perPod: number; com
             rx="8"
             width={width / 2 - 12}
             height={height - 11}
-            fill={down || !pod ? '#141920' : busy ? '#30271f' : '#15263c'}
-            stroke={down ? '#9e5b60' : !pod ? '#49576a' : busy ? '#d79249' : '#4386d5'}
+            fill={down || !pod ? 'var(--paper)' : busy ? 'var(--viz-orange-bg)' : 'var(--viz-blue-bg)'}
+            stroke={down ? 'var(--viz-red)' : !pod ? 'var(--viz-edge)' : busy ? 'var(--viz-orange)' : 'var(--viz-blue)'}
             strokeDasharray={!pod || down ? '4 5' : undefined}
           />
           {pod ? (
@@ -120,13 +120,13 @@ function Rack({ server, perPod, compact }: { server: Server; perPod: number; com
                 <Parcel down={down} busy={busy} />
               </g>
               <g transform={compact ? 'translate(18 31)' : 'translate(0 85)'}>
-                <text fontWeight="700" fontSize={compact ? 16 : 18} fill={down ? '#ff9d99' : '#f2f7ff'}>
+                <text fontWeight="700" fontSize={compact ? 16 : 18} fill={down ? 'var(--viz-red)' : 'var(--ink)'}>
                   {pod}
                 </text>
                 <text
                   y="19"
                   fontSize={compact ? 13 : 14}
-                  fill={down ? '#ffaca6' : busy ? '#ffd29a' : '#bddcff'}
+                  fill={down ? 'var(--viz-red)' : busy ? 'var(--viz-orange)' : 'var(--viz-blue)'}
                 >
                   {down ? '중단' : `${perPod}건/초`}
                 </text>
@@ -135,20 +135,20 @@ function Rack({ server, perPod, compact }: { server: Server; perPod: number; com
           ) : down ? (
             <path
               d={compact ? 'M-6 29L6 41M6 29L-6 41' : 'M-7 53L7 67M7 53L-7 67'}
-              stroke="#ff837e"
+              stroke="var(--viz-red)"
               strokeWidth="3"
             />
           ) : (
-            <text y={height / 2 + 5} fontSize="14" fill="#9aa9bb">
+            <text y={height / 2 + 5} fontSize="14" fill="var(--soft)">
               빈자리
             </text>
           )}
         </g>
       ))}
       <g transform={`translate(0 ${height})`}>
-        <path d={`M0 0H${width}v16l-5 5H0Z`} fill="#25303c" stroke={trim} strokeWidth="1.5" />
+        <path d={`M0 0H${width}v16l-5 5H0Z`} fill="var(--viz-slate)" stroke={trim} strokeWidth="1.5" />
         <path d={`M0 16H${width - 5}l5 -5`} stroke={trim} />
-        <path d="M10 8h6m6 0h6" stroke={down ? '#ff8077' : '#6fc2ff'} strokeWidth="3.5" />
+        <path d="M10 8h6m6 0h6" stroke={down ? 'var(--viz-red)' : 'var(--viz-blue)'} strokeWidth="3.5" />
         <path
           transform={`translate(${width - 38} 5)`}
           d="M0 0v6M6 0v6M12 0v6M18 0v6M24 0v6"
@@ -156,7 +156,7 @@ function Rack({ server, perPod, compact }: { server: Server; perPod: number; com
           strokeWidth="2"
         />
       </g>
-      <g transform={compact ? 'translate(-34 46)' : 'translate(109 51)'} fill={down ? '#ff948d' : '#e1e9f3'}>
+      <g transform={compact ? 'translate(-34 46)' : 'translate(109 51)'} fill={down ? 'var(--viz-red)' : 'var(--viz-text)'}>
         <text y={compact ? 0 : height} fontSize={compact ? 15 : 17} fontWeight="650">
           서버 {name}
           {down && !compact && ' 중단'}
