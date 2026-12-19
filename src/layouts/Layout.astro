@@ -9,7 +9,7 @@ const {topics,lessons} = await library();
 const home = Astro.url.pathname === '/';
 ---
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-page-version="dev">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -45,6 +45,8 @@ const home = Astro.url.pathname === '/';
   </div>
 </dialog>
 <script>
+  import '../scripts/check-version';
+
   const mast = document.querySelector('.mast')!;
   function updateBar(){ mast.classList.toggle('floating', window.scrollY > 42) }
   updateBar();
